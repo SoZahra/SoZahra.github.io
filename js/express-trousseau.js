@@ -43,7 +43,7 @@ const SECOUE_MAX = 650;   // poussée maximale d'une secousse (px/s)
 const PHI_MAX = 1.3;      // l'anneau peut tourner jusque-là autour du crochet (rad)
 // images/porte-cles/anneau.webp : rayon du milieu du tube, et épaisseur du tube,
 // en fraction de la largeur de l'image (le centre est au milieu de l'image)
-const ANNEAU_RAYON = 174.5 / 418, ANNEAU_TUBE = 66 / 418;
+const ANNEAU_RAYON = 187 / 418, ANNEAU_TUBE = 40 / 418;
 
 export function creerTrousseau(scene, { breloques, reduit, auSurvol, tomber, enAttente }) {
   // enAttente : tout est placé au-dessus de la scène, immobile, jusqu'à
@@ -304,37 +304,78 @@ export function creerTrousseau(scene, { breloques, reduit, auSurvol, tomber, enA
     });
   }
 
-  // une petite chaîne dorée : des maillons vus de face et de profil, en alternance
+  // un fil de laine mohair (décembre 2026, comme son gilet ; a remplacé la
+  // chaîne dorée puis un cordon ciré, pas assez raccord) : un cœur doux,
+  // un halo flou et des fibres fines qui dépassent, toujours aux mêmes
+  // endroits du fil (pas de scintillement quand il bouge)
+  const FIL = {
+    coeur: "#6a1d2c",                         // bordeaux du gilet
+    fibres: ["#4a1220", "#7e2638", "#a5465a", "#c27486"], // sombres → claires (la lumière dans le duvet)
+    epais: 0.6,        // diamètre du cœur (u)
+    flou: 1.1,         // duvet flou autour du cœur (u)
+    pas: 0.07,         // une touffe de fibres tous les … (u)
+  };
+
+  // petit hasard stable : la même fibre reste au même endroit du fil
+  const hasard = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
   function dessinerChaine(P) {
-    const pasM = 0.75 * u;
-    let reste = 0, face = true;
+    if (P.length < 2) return;
+    const r = (FIL.epais * u) / 2;
+
+    // le chemin, lissé (courbes passant par les milieux des segments)
+    const chemin = () => {
+      ctx.beginPath();
+      ctx.moveTo(P[0].x, P[0].y);
+      for (let k = 1; k < P.length - 1; k++) {
+        const mx = (P[k].x + P[k + 1].x) / 2, my = (P[k].y + P[k + 1].y) / 2;
+        ctx.quadraticCurveTo(P[k].x, P[k].y, mx, my);
+      }
+      const z = P[P.length - 1];
+      ctx.lineTo(z.x, z.y);
+    };
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    // le cœur du fil, entouré d'un duvet flou
+    chemin();
+    ctx.save();
+    ctx.shadowColor = FIL.coeur; ctx.shadowBlur = FIL.flou * u;
+    ctx.lineWidth = r * 2; ctx.strokeStyle = FIL.coeur; ctx.stroke();
+    ctx.restore();
+
+    // les fibres, rangées par teinte (un seul tracé par teinte)
+    const traces = FIL.fibres.map(() => new Path2D());
+    const pas = FIL.pas * u;
+    let reste = 0, i = 0;
     for (let k = 0; k < P.length - 1; k++) {
       const p = P[k], q = P[k + 1];
       const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy);
       if (d < 0.01) continue;
-      const ang = Math.atan2(dy, dx);
-      for (let s = reste; s < d; s += pasM) {
-        const x = p.x + (dx * s) / d, y = p.y + (dy * s) / d;
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(ang);
-        if (face) {
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 0.5 * u, 0.32 * u, 0, 0, Math.PI * 2);
-          ctx.lineWidth = 0.2 * u; ctx.strokeStyle = "#a77a2a"; ctx.stroke();
-          ctx.lineWidth = 0.08 * u; ctx.strokeStyle = "#fbe7a8"; ctx.stroke();
-        } else {
-          ctx.beginPath();
-          ctx.moveTo(-0.42 * u, 0); ctx.lineTo(0.42 * u, 0);
-          ctx.lineCap = "round";
-          ctx.lineWidth = 0.22 * u; ctx.strokeStyle = "#9a7128"; ctx.stroke();
-          ctx.lineWidth = 0.08 * u; ctx.strokeStyle = "#f6dc93"; ctx.stroke();
+      const tx = dx / d, ty = dy / d, nx = -ty, ny = tx;
+      let s = reste;
+      for (; s < d; s += pas, i++) {
+        const x = p.x + tx * s, y = p.y + ty * s;
+        for (let f = 0; f < 4; f++) {
+          const h = i * 4 + f;
+          const cote = hasard(h) < 0.5 ? 1 : -1;
+          const depart = (hasard(h + 0.1) - 0.5) * r * 1.6;   // part de l'intérieur du fil
+          const l = (0.18 + hasard(h + 0.2) ** 2 * 0.85) * u;  // surtout courtes, quelques longues
+          const ouv = 0.25 + hasard(h + 0.3) * 1.1;           // angle par rapport au fil
+          const vrille = (hasard(h + 0.6) - 0.5) * l * 0.9;   // chaque fibre ondule un peu
+          const sens = hasard(h + 0.4) < 0.5 ? 1 : -1;
+          const bx = x + nx * depart, by = y + ny * depart;
+          const ex = bx + (nx * cote * Math.sin(ouv) + tx * sens * Math.cos(ouv)) * l;
+          const ey = by + (ny * cote * Math.sin(ouv) + ty * sens * Math.cos(ouv)) * l;
+          const t = traces[Math.floor(hasard(h + 0.5) * traces.length)];
+          t.moveTo(bx, by);
+          t.quadraticCurveTo((bx + ex) / 2 + tx * vrille, (by + ey) / 2 + ty * vrille, ex, ey);
         }
-        ctx.restore();
-        face = !face;
-        reste = s + pasM - d;
       }
+      reste = s - d;
     }
+    ctx.lineWidth = Math.max(0.5, 0.025 * u);
+    traces.forEach((t, j) => { ctx.globalAlpha = 0.45; ctx.strokeStyle = FIL.fibres[j]; ctx.stroke(t); });
+    ctx.globalAlpha = 1;
   }
 
   /* ---------- Gestes ---------- */

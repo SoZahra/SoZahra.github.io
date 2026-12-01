@@ -172,11 +172,16 @@ a { color: inherit; }
 .trousseau-scene { position: absolute; inset: 0 0 13% 0; }
 .trousseau-crochet {
   position: absolute; z-index: 1; height: calc(var(--u) * 17); width: auto; pointer-events: none;
-  transform: translate(-58.4%, -79%); /* point d'appui : le fond du creux (images/porte-cles/crochet.webp) */
+  transform: translate(-59.5%, -89.5%); /* point d'appui : le fond du creux (images/porte-cles/crochet.webp) */
   filter: drop-shadow(2px 4px 3px rgba(0, 0, 0, 0.22));
 }
 /* le bout recourbé et le fond du creux, par-dessus l'anneau */
-.trousseau-crochet.devant { z-index: 41; clip-path: polygon(58% 55%, 100% 55%, 100% 100%, 0 100%, 0 82%, 58% 82%); }
+.trousseau-crochet.devant {
+  z-index: 41; clip-path: inset(55% 0 0 0);
+  /* fondu (pas de coupe nette) : à gauche l'anneau passe devant, à droite le crochet */
+  -webkit-mask-image: linear-gradient(to right, transparent 50%, #000 66%);
+  mask-image: linear-gradient(to right, transparent 50%, #000 66%);
+}
 .trousseau-chaines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 .trousseau-anneau { position: absolute; left: 0; top: 0; z-index: 40; will-change: transform; pointer-events: none; }
 .anneau-metal {

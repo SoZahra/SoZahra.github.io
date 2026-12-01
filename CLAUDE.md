@@ -78,6 +78,20 @@ en touches (corail `#ff4a3d`), rien de trop sombre, du simple.
   la palette est retirée), dossier (→ sommaire des projets, remplace les
   porte-clés par projet), enveloppe (Contact), CV, ordinateur `</>`
   (→ GitHub, son côté développeuse).
+- Décembre 2026 : nouveau style « poupée d'art » faite main (vraie laine
+  mohair, cuir, visage sculpté, photo studio ; d'après une réf. Pinterest),
+  pour faire moins IA. Elle est refaite (`fatima.webp` ; l'ancienne en
+  `fatima-vinyle.webp`), ainsi que l'anneau et le crochet, en laiton vieilli
+  (`anneau.webp`, `crochet.webp` ; les anciens dorés brillants en
+  `anneau-dore.webp`, `crochet-dore.webp` — `ANNEAU_RAYON`/`ANNEAU_TUBE` et
+  le `transform`/`clip-path` du crochet dans `css/express.css` recalés sur
+  les nouvelles images). Les autres porte-clés restent à refaire dans ce
+  style. Chaînes dorées remplacées par un FIL DE LAINE MOHAIR
+  bordeaux comme son gilet (`FIL` dans express-trousseau.js : cœur flou + fibres
+  fixes le long du fil) ; essayés puis refusés : cordon ciré écru, puis brun
+  (« pas cohérent avec le reste »). Anneau laiton vieilli, crochet en fer vissé
+  (fondu `mask-image` là où il traverse l'anneau). Son grain de beauté (au-dessus de la lèvre, à
+  droite) manque sur la nouvelle image.
 - PAS DE DÉFILEMENT (novembre 2026) : tout se passe sur l'accueil.
   À propos et Contact sont des volets (`.volet`) qui s'ouvrent par-dessus
   (liens #apropos / #contact, porte-clés, menu), fermés par ✕, Échap ou

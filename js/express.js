@@ -278,7 +278,7 @@ if (GH.pseudo) {
     clic: () => (voletOuvert === "github" ? fermerVolet() : ouvrirVolet("github")) });
 }
 const breloques = [
-  { src: "images/porte-cles/fatima.webp", ratio: 406 / 900, hauteur: 52, chaine: 6, anneau: [0.515, 0.014],
+  { src: "images/porte-cles/fatima.webp", ratio: 333 / 900, hauteur: 52, chaine: 6, anneau: [0.522, 0.014],
     etiquette: "À propos", section: "apropos", sur: "À propos · Qui je suis", titre: W.nom || "Fatima Zayani", volet: "apropos",
     clic: () => (voletOuvert === "apropos" ? fermerVolet() : ouvrirVolet("apropos")) },
   ...PAGES,
