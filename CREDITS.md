@@ -66,6 +66,10 @@
   (modèles IS-Net et BiRefNet). Réduites pour le web. L'anneau et le
   crochet (`anneau.webp`, `crochet.webp`) : images générées par IA, fournies
   par elle, détourées avec ImageMagick (fond gris retiré par la saturation).
+  `crochet.webp` (déc. 2026) : crochet en fer vu de face, image générée
+  par IA (Gemini, par elle), détourée avec rembg ; `crochet-devant.webp` :
+  sa pointe seule, découpée pour passer devant l'anneau ; l'ancien, de
+  côté, gardé en `crochet-cote.webp`.
   `dossier-dos.webp` : le même dossier vide (image générée à part, même
   cadre que `dossier.webp`), pour le dos du grand dossier des projets.
   `fatima-yeux-fermes.webp` : zone des yeux d'une version yeux fermés de

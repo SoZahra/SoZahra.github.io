@@ -171,17 +171,13 @@ a { color: inherit; }
 .trousseau { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; }
 .trousseau-scene { position: absolute; inset: 0 0 13% 0; }
 .trousseau-crochet {
-  position: absolute; z-index: 1; height: calc(var(--u) * 17); width: auto; pointer-events: none;
-  transform: translate(-59.5%, -89.5%); /* point d'appui : le fond du creux (images/porte-cles/crochet.webp) */
-  filter: drop-shadow(2px 4px 3px rgba(0, 0, 0, 0.22));
+  position: absolute; z-index: 1; height: calc(var(--u) * 11); width: auto; pointer-events: none;
+  /* point d'appui : le fond du creux, derrière la pointe (images/porte-cles/crochet.webp, vu de face) */
+  transform: translate(-50.6%, -88.5%);
+  filter: drop-shadow(2px 5px 4px rgba(0, 0, 0, 0.25));
 }
-/* le bout recourbé et le fond du creux, par-dessus l'anneau */
-.trousseau-crochet.devant {
-  z-index: 41; clip-path: inset(55% 0 0 0);
-  /* fondu (pas de coupe nette) : à gauche l'anneau passe devant, à droite le crochet */
-  -webkit-mask-image: linear-gradient(to right, transparent 50%, #000 66%);
-  mask-image: linear-gradient(to right, transparent 50%, #000 66%);
-}
+/* la pointe (crochet-devant.webp : la même image, pointe seule), par-dessus l'anneau */
+.trousseau-crochet.devant { z-index: 41; filter: drop-shadow(1px 3px 2px rgba(0, 0, 0, 0.3)); }
 .trousseau-chaines, .trousseau-tours { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 .trousseau-tours { z-index: 40; } /* les tours de fil, devant l'anneau (placés après lui) */
 .trousseau-anneau { position: absolute; left: 0; top: 0; z-index: 40; will-change: transform; pointer-events: none; }

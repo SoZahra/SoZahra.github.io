@@ -88,8 +88,10 @@ en touches (corail `#ff4a3d`), rien de trop sombre, du simple.
   les nouvelles images). Chaînes dorées remplacées par un FIL DE LAINE MOHAIR
   bordeaux comme son gilet (`FIL` dans express-trousseau.js : cœur flou + fibres
   fixes le long du fil ; il fait 3 tours serrés autour du tube de l'anneau, `dessinerTours`, sur un canevas posé devant l'anneau ; et 2 tours autour du piton de chaque porte-clé, `dessinerToursPiton`, dans un petit canevas `.breloque-tours` à l'intérieur du porte-clé) ; essayés puis refusés : cordon ciré écru, puis brun
-  (« pas cohérent avec le reste »). Anneau laiton vieilli, crochet en fer vissé
-  (fondu `mask-image` là où il traverse l'anneau). Son grain de beauté (au-dessus de la lèvre, à
+  (« pas cohérent avec le reste »). Anneau laiton vieilli. Crochet en fer VU DE FACE (2 déc. 2026, elle
+  trouvait bizarre celui de côté, gardé en `crochet-cote.webp`) : plaque
+  ronde vissée, l'anneau passe devant la plaque et derrière la pointe
+  (`crochet-devant.webp` = la pointe seule, par-dessus l'anneau). Son grain de beauté (au-dessus de la lèvre, à
   droite) manque sur la nouvelle image. Elle veut la retoucher pour qu'elle lui ressemble
   plus (plus tard). Le 2 déc. 2026, TOUS les porte-clés sont passés dans ce
   style (faits par elle avec Gemini, détourés rembg IS-Net : elle `me.jpg`,
