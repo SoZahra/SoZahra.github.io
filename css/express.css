@@ -341,7 +341,7 @@ a { color: inherit; }
   letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; color: var(--gris);
   pointer-events: none; transition: opacity 0.3s;
 }
-.fiches-ouvertes .signature { opacity: 0; }
+.fiches-ouvertes .signature, .volet-ouvert .signature { opacity: 0; }
 
 /* ---------- Les volets (À propos, Contact) ----------
    Fixés par-dessus l'accueil, sous le logo, la colonne et le menu ; si le
