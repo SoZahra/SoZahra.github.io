@@ -791,7 +791,9 @@ function bulleSur(cible, nom, texte, { classe = "", haut = 0.1, dessus = false }
     const cote = document.documentElement.classList.contains("trousseau-de-cote") && innerWidth > 760;
     const limite = cote ? innerWidth * 0.44 : innerWidth - 12;
     const cx = r.left + r.width / 2;
-    const aGauche = dessus ? cx - l * POINTE + l > limite : r.right + ecart + l > limite;
+    // (au téléphone, toujours à droite : à gauche, il y a son nom et son métier)
+    const aGauche = innerWidth <= 760 ? false
+      : dessus ? cx - l * POINTE + l > limite : r.right + ecart + l > limite;
     bulle.classList.toggle("a-gauche", aGauche);
     let x = dessus ? (aGauche ? cx - l * (1 - POINTE) : cx - l * POINTE)
       : (aGauche ? r.left - ecart - l : r.right + ecart);
