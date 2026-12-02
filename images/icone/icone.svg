@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -21 80 80">
+  <!-- icône d'onglet : les yeux du logo (index.html), sur le gris du site -->
+  <defs>
+    <clipPath id="g"><path d="M8 23 Q19 13 30 23 Q19 31 8 23 Z"/></clipPath>
+    <clipPath id="d"><path d="M42 23 Q53 13 64 23 Q53 31 42 23 Z"/></clipPath>
+  </defs>
+  <rect x="-4" y="-21" width="80" height="80" rx="16" fill="#c9c9c7"/>
+  <path d="M1 16 C1 5 15 0.5 36 0.5 C57 0.5 71 5 71 16 Q68.8 17.6 66.7 14.9 Q64.5 17.5 62.3 14.6 Q60.4 17.5 58.4 14.7 Q56.0 16.9 53.6 14.4 Q51.7 17.9 49.8 14.7 Q48.0 18.2 46.2 15.0 Q43.8 17.7 41.5 14.2 Q39.7 17.5 37.9 14.2 Q35.9 17.1 34.0 14.1 Q31.8 17.4 29.6 14.9 Q27.4 17.7 25.2 14.5 Q22.9 17.4 20.5 14.4 Q17.9 18.2 15.4 14.9 Q13.0 17.2 10.6 14.3 Q8.6 16.9 6.6 14.8 Q4.4 18.0 2.3 14.4 Q1.7 18.0 1.0 14.1 Z" fill="#111"/>
+  <path d="M8 23 Q19 13 30 23 Q19 31 8 23 Z" fill="#fff"/>
+  <g clip-path="url(#g)"><circle cx="19" cy="23" r="5.2" fill="#3b2a22"/><circle cx="19" cy="23" r="2.4" fill="#111"/><circle cx="20.4" cy="21.6" r="1" fill="#fff"/></g>
+  <path d="M8 23 Q19 13 30 23 Q19 31 8 23 Z" fill="none" stroke="#111" stroke-width="1.6"/>
+  <path d="M42 23 Q53 13 64 23 Q53 31 42 23 Z" fill="#fff"/>
+  <g clip-path="url(#d)"><circle cx="53" cy="23" r="5.2" fill="#3b2a22"/><circle cx="53" cy="23" r="2.4" fill="#111"/><circle cx="54.4" cy="21.6" r="1" fill="#fff"/></g>
+  <path d="M42 23 Q53 13 64 23 Q53 31 42 23 Z" fill="none" stroke="#111" stroke-width="1.6"/>
+  <path d="M30 23 Q19 13.2 8 23 L3 18.5 Q6 20 8.6 21.2" fill="none" stroke="#111" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M42 23 Q53 13.2 64 23 L69 18.5 Q66 20 63.4 21.2" fill="none" stroke="#111" stroke-width="2.4" stroke-linejoin="round"/>
+</svg>

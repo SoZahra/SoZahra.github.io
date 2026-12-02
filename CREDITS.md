@@ -10,6 +10,7 @@
 - **Cadres PC-98** (`assets/ui/pc98/`), fond généré (`js/fond-pixel.js`), police gravée
   (`js/police-pixel.js`), personnage (`js/personnage-pixel.js`), pièces (`js/piece-projets.js`,
   `js/piece-whoami.js`) et figurine 3D (`js/figurine-3d.js`) — réalisés pour ce site.
+- **Icône d'onglet** (`favicon.ico`, `images/icone/`) — les yeux du logo, réalisée pour ce site.
 - **Version classique** (`index.html`, `js/saison.js`, `css/express.css`, `js/express.js`,
   `js/express-galerie.js`, `js/projets-classique.js`, essai `sphere.html` + `js/sphere.js`) — réalisée pour ce site.
 
