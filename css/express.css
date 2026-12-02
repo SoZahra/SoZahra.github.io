@@ -102,7 +102,8 @@ a { color: inherit; }
 .yeux-nom {
   position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center;
   transform: rotateY(180deg); opacity: 0;
-  font-family: var(--titre); font-weight: 700; font-size: 0.82rem; line-height: 1.05;
+  /* même lettre que la colonne en dessous (Archivo large) */
+  font-family: var(--large); font-weight: 500; font-stretch: 112%; font-size: 0.78rem; line-height: 1.15;
   letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
 }
 .yeux:hover .yeux-nom, .yeux:focus-visible .yeux-nom { opacity: 1; }
@@ -333,6 +334,14 @@ a { color: inherit; }
 .fiches-ouvertes .trousseau-scene { opacity: 0; pointer-events: none; transition: opacity 0.5s 0.2s; }
 .fiches-ouvertes .trousseau-legende { opacity: 0; }
 .trousseau-legende { transition: opacity 0.3s; }
+/* tout en bas, au milieu : sa signature */
+.signature {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); margin: 0;
+  font-family: var(--large); font-weight: 500; font-stretch: 112%; font-size: 0.68rem;
+  letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; color: var(--gris);
+  pointer-events: none; transition: opacity 0.3s;
+}
+.fiches-ouvertes .signature { opacity: 0; }
 
 /* ---------- Les volets (À propos, Contact) ----------
    Fixés par-dessus l'accueil, sous le logo, la colonne et le menu ; si le
@@ -579,6 +588,35 @@ a { color: inherit; }
 .projet-liens a { margin-right: 18px; font-weight: 600; color: var(--accent-texte); }
 .projet-ecrans { display: grid; gap: 14px; margin: 18px 0 0; }
 .projet-ecrans img { display: block; width: 100%; height: auto; }
+/* deux par ligne (le grand, en tête, prend toute la largeur) ; un clic les ouvre en grand */
+.projet-ecrans:not(.telephones) { grid-template-columns: 1fr 1fr; gap: 12px; }
+.projet-ecran {
+  display: block; padding: 0; border: 0; background: none; cursor: zoom-in; overflow: hidden;
+  transition: transform 0.3s var(--courbe), box-shadow 0.3s;
+}
+.projet-ecran.grand { grid-column: 1 / -1; }
+.projet-ecran.telephone { justify-self: center; }
+.projet-ecran:hover, .projet-ecran:focus-visible { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18); }
+.projet-ecran:focus-visible { outline: 2px dashed var(--noir); outline-offset: 4px; }
+
+/* la loupe : une maquette en grand, par-dessus tout */
+.loupe {
+  position: fixed; inset: 0; z-index: 80; display: grid; place-items: center;
+  padding: 6vh 9vw; background: rgba(24, 20, 18, 0.9);
+}
+.loupe[hidden] { display: none; }
+.loupe-image { max-width: 100%; max-height: 86vh; width: auto; height: auto; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45); user-select: none; }
+.loupe-fermer, .loupe-fleche {
+  position: absolute; border: 0; background: none; color: #f3f1ed; font: inherit; cursor: pointer;
+  width: 48px; height: 48px; font-size: 1.3rem; border-radius: 50%; transition: background 0.2s;
+}
+.loupe-fermer:hover, .loupe-fleche:hover { background: rgba(255, 255, 255, 0.12); }
+.loupe-fermer:focus-visible, .loupe-fleche:focus-visible { outline: 2px dashed #f3f1ed; outline-offset: 2px; }
+.loupe-fermer { top: 18px; right: 22px; }
+.loupe-fleche { top: 50%; transform: translateY(-50%); font-size: 1.6rem; }
+.loupe-prec { left: 2vw; }
+.loupe-suiv { right: 2vw; }
+.loupe-compte { position: absolute; bottom: 18px; left: 0; right: 0; margin: 0; text-align: center; color: #c9c4bc; font-size: 0.8rem; letter-spacing: 0.12em; }
 .projet-ecrans img.est-telephone { width: min(60%, 280px); justify-self: center; }
 .projet-ecrans.telephones { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .projet-ecrans.telephones img.est-telephone { width: 100%; border-radius: 14px; }

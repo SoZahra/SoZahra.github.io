@@ -39,7 +39,7 @@ window.PROJETS_CLASSIQUE = {
       annee: "2025",
       resume: "Le premier site de rencontre où le terrain d'entente, c'est la culture.",
       description: [
-        "On parle livres et films autour d'une tasse de thé. Affiche typographique « Take a sip and let's talk », inscription, puis un profil relié à Letterboxd et Apple Music pour rapprocher les gens par leurs goûts.",
+        "On parle livres et films autour d'une tasse de thé. L'accueil est une pièce ancienne à la lumière tamisée ; à l'inscription, chaque étape du profil se remplit sur un tableau de maître (Cassatt, Toulouse-Lautrec), puis le profil se relie à Letterboxd et Apple Music pour rapprocher les gens par leurs goûts.",
       ],
       role: "Design UI/UX",
       outils: ["Figma"],
@@ -47,8 +47,13 @@ window.PROJETS_CLASSIQUE = {
       liens: [],
       porteCle: { src: "images/porte-cles/matcha.webp", ratio: 444 / 900, hauteur: 30, chaine: 4, anneau: [0.462, 0.135], penche: 0.55 },
       ecrans: [
-        { src: "images/projets/matcha-affiche.webp", alt: "Accueil de Matcha : « Take a sip and let's talk » en grandes lettres rouges autour d'un verre de matcha glacé.", taille: "grand", l: 1440, h: 1024 },
-        { src: "images/projets/matcha-piece.webp", alt: "Écran Matcha : le nom en rouge sur une pièce ancienne baignée de lumière, une tasse de thé sur la table.", taille: "moyen", l: 1440, h: 1024 },
+        { src: "images/projets/matcha-accueil.webp", alt: "Accueil de Matcha : le nom en grandes lettres rouges dans une pièce ancienne à la lumière tamisée, avec les liens Login et Register sous le titre.", taille: "grand", l: 1440, h: 1024 },
+        { src: "images/projets/matcha-connexion.webp", alt: "Connexion à Matcha : e-mail et mot de passe sur la pièce ancienne floutée, le nom en doré tout en haut.", taille: "moyen", l: 1440, h: 1024 },
+        { src: "images/projets/matcha-inscription.webp", alt: "Inscription : prénom, nom, e-mail et mot de passe en rouge sur la pièce ancienne floutée, bouton Sign up.", taille: "moyen", l: 1440, h: 1024 },
+        { src: "images/projets/matcha-bienvenue.webp", alt: "Après l'inscription, une seule phrase en rouge : « Find your soulmate like you found your favorite Matcha ».", taille: "moyen", l: 1440, h: 1024 },
+        { src: "images/projets/matcha-profil.webp", alt: "Création du profil : « Profile » en rouge sur « Le Thé » de Mary Cassatt flouté ; genre, préférence, date de naissance et ville, puis le bouton Next.", taille: "moyen", l: 1440, h: 1024 },
+        { src: "images/projets/matcha-apropos-the.webp", alt: "« Tell us about yourself » : une zone de texte sombre et transparente posée sur « Le Thé » de Mary Cassatt, et le bouton Next.", taille: "moyen", l: 1440, h: 1024 },
+        { src: "images/projets/matcha-apropos-lit.webp", alt: "« Tell us about yourself » : une zone de texte en verre dépoli posée sur « Au lit » de Toulouse-Lautrec, et le bouton Next.", taille: "moyen", l: 1440, h: 1024 },
       ],
     },
     {

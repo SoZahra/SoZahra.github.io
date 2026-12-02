@@ -105,7 +105,7 @@ en touches (corail `#ff4a3d`), rien de trop sombre, du simple.
   posée sur l'image (`paupieres` dans js/express.js, en fractions de l'image)
   et affichée 170 ms (`cligner` dans express-trousseau.js). Une version
   mi-close est possible si le clignement paraît brusque.
-  Elle PARLE si personne n'a touché un porte-clé 10 s après l'arrivée du
+  Elle PARLE si personne n'a touché un porte-clé 5 s après l'arrivée du
   trousseau (`parler` dans js/express.js) : bulle EN LIN BRODÉ : la
   sienne faite avec Gemini (`bulle.webp`, vide ; texte en HTML imprimé dans
   la toile, `mix-blend-mode: multiply`) ; la version SVG d'avant
@@ -202,7 +202,7 @@ en touches (corail `#ff4a3d`), rien de trop sombre, du simple.
 - Puis « À propos » dans un panneau à coins marqués, et contact.
 - En haut à gauche, ses yeux (frange arrondie, eye-liner) suivent la souris
   et clignent ; AU SURVOL SEULEMENT (pas tout seul) la carte pivote et montre « Fatima Zayani »
-  (pas de monogramme « FZ »). Éviter `-webkit-text-stroke` avec Cinzel.
+  (pas de monogramme « FZ » ; déc. 2026 : en Archivo large comme la colonne, plus en Cinzel). Éviter `-webkit-text-stroke` avec Cinzel.
 - Abandonnés (elle n'a pas aimé) : affiche froissée, billets en diagonale,
   anamorphose, objets 3D en ouverture, anneau de cartes façon Manet,
   paquet de cartes en éventail (« effet cartes »), son nom répété en

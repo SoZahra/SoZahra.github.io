@@ -178,10 +178,17 @@ function remplirProjet(i) {
     // que des écrans de téléphone : côte à côte plutôt qu'empilés
     const queTelephones = p.ecrans.every((e) => e.taille === "telephone");
     const ecrans = el("div", queTelephones ? "projet-ecrans telephones" : "projet-ecrans");
-    p.ecrans.forEach((e) => {
+    // chaque écran est un bouton : en petit (deux par ligne), il s'ouvre en grand (loupe)
+    const liste = p.ecrans.map((e) => ({ src: e.src, alt: e.alt }));
+    p.ecrans.forEach((e, k) => {
+      const b = el("button", `projet-ecran${e.taille === "grand" ? " grand" : ""}${e.taille === "telephone" ? " telephone" : ""}`);
+      b.type = "button";
+      b.setAttribute("aria-label", `Voir en grand : ${e.alt}`);
       const img = el("img", e.taille === "telephone" ? "est-telephone" : "");
-      Object.assign(img, { src: e.src, alt: e.alt, width: e.l, height: e.h, decoding: "async", loading: "lazy" });
-      ecrans.append(img);
+      Object.assign(img, { src: e.src, alt: "", width: e.l, height: e.h, decoding: "async", loading: "lazy" });
+      b.append(img);
+      b.addEventListener("click", () => ouvrirLoupe(liste, k, b));
+      ecrans.append(b);
     });
     projetContenu.append(ecrans);
   }
@@ -195,6 +202,88 @@ function remplirProjet(i) {
     projetContenu.append(suivant);
   }
 }
+
+/* La loupe : une maquette en grand, par-dessus tout. Elle part de sa
+   vignette et y retourne ; flèches (et ← →) pour passer à la voisine,
+   Échap, ✕ ou un clic à côté pour la refermer. */
+const loupe = el("div", "loupe");
+loupe.hidden = true;
+loupe.setAttribute("role", "dialog");
+loupe.setAttribute("aria-modal", "true");
+loupe.setAttribute("aria-label", "Maquette en grand");
+const loupeImage = el("img", "loupe-image");
+loupeImage.draggable = false;
+const loupeFermer = el("button", "loupe-fermer", "✕");
+const loupePrec = el("button", "loupe-fleche loupe-prec", "←");
+const loupeSuiv = el("button", "loupe-fleche loupe-suiv", "→");
+const loupeCompte = el("p", "loupe-compte");
+[loupeFermer, loupePrec, loupeSuiv].forEach((b) => (b.type = "button"));
+loupeFermer.setAttribute("aria-label", "Fermer");
+loupePrec.setAttribute("aria-label", "Maquette précédente");
+loupeSuiv.setAttribute("aria-label", "Maquette suivante");
+loupe.append(loupeImage, loupeFermer, loupePrec, loupeSuiv, loupeCompte);
+document.body.append(loupe);
+let enLoupe = null; // { liste, k, depuis }
+function montrerDansLoupe() {
+  const { liste, k } = enLoupe;
+  loupeImage.src = liste[k].src;
+  loupeImage.alt = liste[k].alt;
+  loupeCompte.textContent = `${k + 1} / ${liste.length}`;
+  loupePrec.hidden = loupeSuiv.hidden = liste.length < 2;
+}
+// de la vignette à la loupe (ou retour)
+function trajetLoupe(depuis) {
+  const de = depuis.getBoundingClientRect(), vers = loupeImage.getBoundingClientRect();
+  if (!vers.width || !de.width) return null;
+  return [
+    { transform: `translate(${de.left + de.width / 2 - (vers.left + vers.width / 2)}px, ${de.top + de.height / 2 - (vers.top + vers.height / 2)}px) scale(${de.width / vers.width})` },
+    { transform: "none" },
+  ];
+}
+async function ouvrirLoupe(liste, k, depuis) {
+  enLoupe = { liste, k, depuis };
+  montrerDansLoupe();
+  try { await loupeImage.decode(); } catch (e) { /* sans glissement */ }
+  loupe.hidden = false;
+  loupeFermer.focus({ preventScroll: true });
+  if (reduit) return;
+  loupe.animate([{ backgroundColor: "rgba(24, 20, 18, 0)" }, { backgroundColor: "rgba(24, 20, 18, 0.9)" }], { duration: 300 });
+  const t = trajetLoupe(depuis);
+  if (t) loupeImage.animate(t, { duration: 420, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+}
+async function fermerLoupe(vite) {
+  if (!enLoupe) return;
+  const { liste, k, depuis } = enLoupe;
+  enLoupe = null;
+  // revient à la vignette de l'écran affiché (on a pu en changer)
+  const vignette = depuis.parentElement?.children[k] || depuis;
+  if (!reduit && !vite) {
+    const t = trajetLoupe(vignette);
+    loupe.animate([{ backgroundColor: "rgba(24, 20, 18, 0.9)" }, { backgroundColor: "rgba(24, 20, 18, 0)" }], { duration: 320, fill: "forwards" });
+    [loupeFermer, loupePrec, loupeSuiv, loupeCompte].forEach((b) => b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: "forwards" }));
+    if (t) await loupeImage.animate(t.reverse(), { duration: 340, easing: "cubic-bezier(0.4, 0, 0.6, 1)", fill: "forwards" }).finished.catch(() => {});
+  }
+  loupe.hidden = true;
+  loupe.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+  if (!vite && liste.length) vignette.focus({ preventScroll: true });
+}
+function loupeVoisine(d) {
+  if (!enLoupe) return;
+  enLoupe.k = (enLoupe.k + d + enLoupe.liste.length) % enLoupe.liste.length;
+  montrerDansLoupe();
+  if (!reduit) loupeImage.animate([{ opacity: 0, transform: `translateX(${d * 24}px)` }, { opacity: 1, transform: "none" }], { duration: 260, easing: "ease-out" });
+}
+loupeFermer.addEventListener("click", () => fermerLoupe());
+loupePrec.addEventListener("click", () => loupeVoisine(-1));
+loupeSuiv.addEventListener("click", () => loupeVoisine(1));
+loupe.addEventListener("click", (e) => { if (e.target === loupe) fermerLoupe(); });
+// Échap ferme la loupe d'abord (pas le volet) ; ← → passent d'un écran à l'autre
+document.addEventListener("keydown", (e) => {
+  if (!enLoupe) return;
+  if (e.key === "Escape") { e.stopImmediatePropagation(); e.preventDefault(); fermerLoupe(); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); loupeVoisine(-1); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); loupeVoisine(1); }
+}, true);
 
 function ouvrirProjet(i) {
   remplirProjet(i);
@@ -622,7 +711,7 @@ if (intro) jouerIntro({ quandOuvert: () => { if (trousseau) trousseau.lacher(); 
    dans une bulle, à côté de sa tête (elle la suit quand le trousseau
    bouge). Le texte s'écrit lettre à lettre ; sa bouche bougera si une
    image bouche ouverte est fournie (b.bouche). Une fois par visite. */
-const ATTENTE_PAROLE = 10000;
+const ATTENTE_PAROLE = 5000;
 // (porte‑clé : trait d'union insécable, pour ne pas le couper en fin de ligne)
 const PAROLE = matchMedia("(hover: none)").matches
   ? "Psst… Touche un porte‑clé, chacun ouvre une page !"
@@ -834,6 +923,7 @@ function ouvrirVolet(id) {
 function fermerVolet(remplace) {
   if (!voletOuvert) return;
   reposerObjet(true);
+  fermerLoupe(true);
   const v = volets[voletOuvert];
   if (document.documentElement.classList.contains("trousseau-de-cote")) {
     // tout revient : le trousseau au milieu, les porte-clés retombent
