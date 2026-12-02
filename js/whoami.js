@@ -53,7 +53,7 @@ window.WHOAMI = {
 
   // ⚠ Brouillon (novembre 2026), écrit d'après son CV : à corriger par elle
   histoire: [
-    "J'ai commencé par l'image : un BTS Design Graphique, un Master en direction artistique, puis TF1, où je créais des vidéos et du motion design pour les réseaux sociaux.",
+    "J'ai commencé par l'image : un BTS Design Graphique, un Master en direction artistique, puis TF1, où j'étais chargée de communication. Je trouvais les sujets des vidéos, j'écrivais les scripts, je tournais, puis je faisais le montage et la post-production.",
     "En 2024, je suis entrée à l'École 42 pour passer de l'autre côté de l'écran. Aujourd'hui, je dessine dans Figma et je développe ce que j'ai dessiné, en faisant attention à ce que la personne ressent en l'utilisant.",
     "Ce qui me plaît : les interfaces qui ont du caractère, les petites animations qui donnent vie à une page (comme ce trousseau), et les projets où le design et le code se parlent.",
   ],
@@ -66,14 +66,40 @@ window.WHOAMI = {
   ],
   enCeMoment: "Je cherche un CDI, un stage ou une alternance qui mène à un CDI, dès que possible.",
 
-  // version classique : ses objets, qui tombent dans le volet À propos
-  // (js/express-objets.js). taille = hauteur en % de l'écran. Une image
-  // absente est simplement ignorée.
-  objets: [
-    { src: "images/objets/cafe.webp", nom: "Café", texte: "toujours un verre à côté du clavier", taille: 17 },
-    { src: "images/objets/camera.webp", nom: "Caméra", texte: "la vidéo et le motion, depuis TF1", taille: 14 },
-    { src: "images/objets/console.webp", nom: "Console", texte: "je joue (beaucoup)", taille: 11 },
-    { src: "images/objets/dessin.webp", nom: "Dessin", texte: "tout commence par un croquis", taille: 13 },
+  // version classique, volet À propos : son coin, un tableau en liège et
+  // une étagère en laiton (images/atelier/). Chaque objet porte une partie
+  // d'elle ; au clic, il vient en grand avec son texte (js/express.js).
+  //   ou      : "tableau" (punaisé) ou "etagere" (posé dessus)
+  //   x, y    : centre, en % du tableau (y : tableau seulement) ; sur
+  //             l'étagère, x = centre en % de sa largeur
+  //   h       : hauteur, en % du tableau, ou de la scène pour l'étagère
+  //   r       : inclinaison (degrés) ; punaise : où elle est plantée (fractions de l'image)
+  //   mot     : (facultatif) écrit par-dessus [texte, x %, y %, taille en % de la scène]
+  //   sur, titre : en tête de la carte ; texte : son texte, ou le nom d'un
+  //             champ de ce fichier ("enCeMoment", "histoire.0", "faire.1"…)
+  atelier: [
+    // tailles à l'échelle, d'après les vraies (étagère ~1,1 m : clavier
+    // 29 cm, caméra 20, console 15, tasse 12, carnet 11 ; au mur, un peu plus
+    // grand pour qu'on les lise : polaroid 8,8 cm, carte 8,6, badge 7)
+    // (étiquette, polaroid, badge, carte : texte et punaise sont dans l'image, faits par Gemini)
+    { src: "images/atelier/etiquette.webp", ou: "tableau", x: 24.5, y: 33, h: 26, r: -5, accent: true,
+      sur: "En ce moment", titre: "Je cherche mon prochain poste", texte: "enCeMoment" },
+    { src: "images/atelier/polaroid.webp", ou: "tableau", x: 41, y: 37, h: 24.7, r: 3,
+      sur: "Qui je suis", titre: "Fatima Zayani", texte: "devise", sous: "classe" },
+    { src: "images/atelier/badge.webp", ou: "tableau", x: 55.5, y: 32, h: 24, r: -3,
+      sur: "Avant", titre: "Chargée de communication", texte: "histoire.0" },
+    { src: "images/atelier/carte.webp", ou: "tableau", x: 70, y: 38, h: 19, r: 4,
+      sur: "Depuis 2024", titre: "Le code", texte: "histoire.1" },
+    { src: "images/atelier/dessin.webp", ou: "etagere", x: 11, h: 15.4,
+      sur: "Ce que je fais", titre: "Design", texte: "faire.0" },
+    { src: "images/atelier/clavier.webp", ou: "etagere", x: 31.3, h: 13.8,
+      sur: "Ce que je fais", titre: "Code", texte: "faire.1" },
+    { src: "images/atelier/camera.webp", ou: "etagere", x: 55.4, h: 17.8,
+      sur: "Ce que je fais", titre: "Motion", texte: "faire.2" },
+    { src: "images/atelier/console.webp", ou: "etagere", x: 73.6, h: 10,
+      sur: "Ce qui me plaît", titre: "Du caractère", texte: "histoire.2" },
+    { src: "images/atelier/cafe.webp", ou: "etagere", x: 88.4, h: 10,
+      sur: "Le carburant", titre: "Café", texte: "Toujours un verre à côté du clavier." },
   ],
 
   quetes: [

@@ -126,11 +126,32 @@
     <section class="apropos volet volet-cote" id="apropos" aria-labelledby="titre-apropos" inert>
       <button type="button" class="volet-fermer" data-fermer aria-label="Fermer">✕</button>
       <h2 id="titre-apropos">À propos</h2>
-      <p class="devise" id="devise"></p>
-      <div class="histoire" id="histoire"></div>
-      <h3 class="apropos-rubrique">Ce que je fais</h3>
-      <ul class="faire" id="faire"></ul>
-      <p class="en-ce-moment" id="en-ce-moment"></p>
+      <p class="atelier-consigne">Touche un objet pour en savoir plus.</p>
+      <!-- son coin : le tableau en liège et l'étagère en laiton ; chaque objet
+           porte une partie de qui elle est (js/express.js, atelier dans
+           js/whoami.js). Au clic, il vient en grand avec son texte. -->
+      <div class="atelier" id="atelier">
+        <div class="atelier-tableau" id="atelier-tableau"></div>
+        <img class="atelier-etagere" src="images/atelier/etagere.webp" alt="" draggable="false">
+      </div>
+      <div class="atelier-detail" id="atelier-detail" role="dialog" aria-modal="true" aria-labelledby="atelier-detail-titre" hidden>
+        <img class="atelier-detail-image" id="atelier-detail-image" alt="" draggable="false">
+        <div class="atelier-carte">
+          <button type="button" class="atelier-detail-fermer" id="atelier-detail-fermer" aria-label="Reposer l'objet">✕</button>
+          <p class="atelier-carte-sur" id="atelier-detail-sur"></p>
+          <h3 id="atelier-detail-titre"></h3>
+          <p class="atelier-carte-texte" id="atelier-detail-texte"></p>
+        </div>
+      </div>
+      <!-- tout le texte, pour les lecteurs d'écran et les moteurs de recherche
+           (à l'écran, il est dans les objets) -->
+      <div class="cache-visuel">
+        <p class="devise" id="devise"></p>
+        <div class="histoire" id="histoire"></div>
+        <h3>Ce que je fais</h3>
+        <ul class="faire" id="faire"></ul>
+        <p class="en-ce-moment" id="en-ce-moment"></p>
+      </div>
     </section>
 
     <!-- ===================== GITHUB =====================

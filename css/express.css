@@ -378,6 +378,9 @@ a { color: inherit; }
 .trousseau-de-cote .trousseau-scene { transform: translateX(-28vw); } /* centré dans la place laissée à gauche du volet (0 à 44vw) */
 .trousseau-de-cote .trousseau-legende, .trousseau-de-cote .trousseau-sommaire { opacity: 0; visibility: hidden; }
 .breloque.decroche { pointer-events: none; }
+/* À propos : le trousseau s'efface, son coin est seul au milieu */
+.trousseau-cache .trousseau-scene { opacity: 0; visibility: hidden; transition: transform 0.9s var(--courbe), opacity 0.4s, visibility 0s 0.4s; }
+.volet-cote.apropos { left: 0; }
 .breloque.partie { visibility: hidden; }
 
 /* ---------- GitHub ---------- */
@@ -419,25 +422,6 @@ a { color: inherit; }
 }
 .github-tout:hover { color: var(--accent); }
 
-/* ---------- Ses objets (volet À propos, js/express-objets.js) ----------
-   Au-dessus du volet transparent, dans la place à gauche ; on les attrape. */
-.objets { position: fixed; inset: 0; z-index: 26; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
-.objets.visible { opacity: 1; }
-.objet { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: grab; touch-action: none; will-change: transform; }
-.objet.tenu { cursor: grabbing; }
-.objet img {
-  display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none;
-  filter: drop-shadow(4px 10px 8px rgba(40, 36, 30, 0.25));
-}
-/* l'étiquette, au survol : ce que l'objet raconte */
-.objet-etiquette {
-  position: absolute; left: 0; top: 0;
-  padding: 5px 10px; white-space: nowrap; pointer-events: none;
-  background: var(--noir); color: var(--fond); font-size: 0.78rem; border-radius: 4px;
-  opacity: 0; transition: opacity 0.2s;
-}
-.objet-etiquette.visible { opacity: 1; }
-
 /* ---------- CV (mise en page du CV lui-même : css/cv.css) ---------- */
 .cv { padding: clamp(60px, 10vh, 120px) calc(var(--marge) + 50px) 48px 0; font-size: 0.95rem; }
 .cv-entete { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; margin-bottom: 34px; }
@@ -448,28 +432,107 @@ a { color: inherit; }
 .cv-sous-titre { margin: 12px 0 0; color: var(--gris); }
 .cv-telecharger { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
 
-/* ---------- À propos : volet de côté, comme GitHub et le CV ---------- */
-.apropos { padding: clamp(60px, 10vh, 120px) calc(var(--marge) + 50px) 48px 0; }
+/* ---------- À propos : son coin (volet de côté) ----------
+   Un tableau en liège et une étagère en laiton (images/atelier/) ; chaque
+   objet est un bouton qui vient en grand avec son texte (js/express.js).
+   La scène garde ses proportions (--l : sa largeur) ; tout y est en %. */
+.apropos {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: clamp(28px, 5vh, 60px) var(--marge) clamp(50px, 10vh, 110px);
+}
 .apropos h2 {
   margin: 0; font-family: var(--large); font-weight: 800; font-stretch: 125%;
-  font-size: clamp(2rem, 5vw, 4.2rem); line-height: 1; text-transform: uppercase;
+  font-size: clamp(1.6rem, 3.2vw, 2.8rem); line-height: 1; text-transform: uppercase;
 }
-.devise { margin: 12px 0 0; color: var(--gris); }
-.histoire { margin-top: 34px; max-width: 62ch; }
-.histoire p { margin: 0 0 14px; font-size: clamp(1rem, 1.25vw, 1.12rem); line-height: 1.6; }
-.apropos-rubrique {
-  margin: 34px 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--trait);
-  font-family: var(--large); font-weight: 700; font-stretch: 118%;
-  font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase;
+.atelier-consigne { margin: 8px 0 0; color: var(--gris); font-size: 0.85rem; }
+.cache-visuel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.atelier {
+  --l: min(100%, 880px, calc((100vh - 230px) / 0.7));
+  position: relative; width: var(--l); aspect-ratio: 100 / 70; margin-top: clamp(14px, 3vh, 30px);
+  container-type: inline-size; /* (cqw : punaises et mots, à l'échelle de la scène) */
 }
-.faire { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; list-style: none; margin: 16px 0 0; padding: 0; }
-.faire strong {
-  display: block; margin-bottom: 6px;
-  font-family: var(--large); font-weight: 700; font-stretch: 118%; font-size: 1.15rem; text-transform: uppercase; letter-spacing: 0.04em;
+.atelier-tableau {
+  position: absolute; left: 7%; top: 0; width: 86%; aspect-ratio: 1100 / 773;
+  /* (plus de tableau en liège : tout est punaisé au mur, sur le gris de la
+     page ; l'image images/atelier/tableau.webp reste si on y revient) */
 }
-.faire span { color: var(--gris); font-size: 0.92rem; line-height: 1.5; }
-.en-ce-moment { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin: 36px 0 0; padding-top: 16px; border-top: 1px solid var(--trait); font-weight: 600; }
-.en-ce-moment-titre { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gris); }
+.atelier-etagere {
+  position: absolute; left: 0; top: 72.9%; width: 100%; height: auto; pointer-events: none; user-select: none;
+  /* son ombre portée sur le mur, sous la planche et les consoles */
+  filter: drop-shadow(0 6px 4px rgba(25, 15, 10, 0.55)) drop-shadow(8px 36px 22px rgba(25, 15, 10, 0.55));
+}
+/* un objet : posé sur l'étagère (bas sur la planche) ou punaisé au tableau
+   (centre à x, y) ; --r : son inclinaison */
+.atelier-objet {
+  --r: 0deg; --leve: 0%;
+  position: absolute; display: block; padding: 0; border: 0; background: none; cursor: pointer;
+  transform: translate(-50%, var(--ty, -50%)) translateY(var(--leve)) rotate(var(--r));
+  transition: transform 0.35s var(--courbe), filter 0.35s;
+  filter: drop-shadow(2px 5px 4px rgba(40, 30, 24, 0.3));
+  -webkit-tap-highlight-color: transparent;
+}
+.atelier-objet img.atelier-image { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+.atelier-objet.etagere { --ty: -100%; } /* son bas sur la planche */
+/* posés sur la planche : une ombre serrée au contact, une plus douce derrière */
+.atelier-objet.etagere { filter: drop-shadow(0 2px 1px rgba(20, 10, 5, 0.8)) drop-shadow(2px 4px 3px rgba(20, 10, 5, 0.55)) drop-shadow(6px 10px 10px rgba(20, 10, 5, 0.3)); }
+.atelier-objet.etagere:hover, .atelier-objet.etagere:focus-visible { filter: drop-shadow(0 6px 4px rgba(25, 15, 10, 0.35)) drop-shadow(5px 16px 12px rgba(25, 15, 10, 0.3)); }
+.atelier-objet:hover, .atelier-objet:focus-visible {
+  --leve: -4%; filter: drop-shadow(5px 14px 10px rgba(40, 30, 24, 0.32));
+}
+.atelier-objet.tableau:hover, .atelier-objet.tableau:focus-visible { --leve: -2%; --r: 0deg; }
+.atelier-objet:focus-visible { outline: 2px dashed var(--noir); outline-offset: 6px; border-radius: 8px; }
+.atelier-objet.en-grand { visibility: hidden; }
+/* sur l'étagère : on peut les attraper (touch-action : le doigt les déplace au lieu de faire défiler) */
+.atelier-objet.etagere { cursor: grab; touch-action: none; }
+.atelier-objet.etagere.tenu {
+  --leve: 0%; z-index: 2; cursor: grabbing; transition: transform 0.15s, filter 0.2s;
+  filter: drop-shadow(4px 18px 10px rgba(25, 15, 10, 0.3)) drop-shadow(10px 34px 22px rgba(25, 15, 10, 0.22));
+}
+.atelier-objet.etagere.tenu::after { display: none; } /* (sa copie est dans la fiche) */
+/* la punaise, plantée dans l'objet ; son ombre tombe sur lui */
+.atelier-punaise {
+  position: absolute; width: 4.2cqw; aspect-ratio: 1; transform: translate(-50%, -50%);
+  background: url("../images/atelier/punaise.webp") center / contain no-repeat; pointer-events: none;
+  filter: drop-shadow(1px 3px 2px rgba(30, 20, 15, 0.45));
+}
+/* ce qui est écrit dessus (badge, carte, étiquette), imprimé */
+.atelier-mot {
+  position: absolute; transform: translate(-50%, -50%); width: 86%; text-align: center; pointer-events: none;
+  font-family: var(--large); font-weight: 800; font-stretch: 118%; text-transform: uppercase; letter-spacing: 0.04em;
+  color: #2b1d17; mix-blend-mode: multiply; line-height: 1;
+}
+.atelier-objet.accent .atelier-mot { color: #3d0f08; }
+
+/* en grand : l'objet au premier plan, sa carte en lin à côté */
+.atelier-detail {
+  position: fixed; inset: 0; z-index: 32; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center; gap: clamp(16px, 3vw, 44px); padding: 8vh max(var(--marge), 12vw);
+  background: rgba(201, 201, 199, 0.86); backdrop-filter: blur(3px);
+}
+.atelier-detail[hidden] { display: none; }
+.atelier-detail-image {
+  justify-self: center; max-width: 100%; max-height: 62vh; width: auto; height: auto;
+  filter: drop-shadow(6px 18px 16px rgba(40, 30, 24, 0.35));
+}
+.atelier-carte {
+  position: relative; padding: 30px 34px 32px; border-radius: 14px; color: #2b1d17; text-align: left; max-width: 30rem;
+  background: url("../images/porte-cles/lin.webp") 0 0 / 120px 200px;
+  outline: 2px dashed #6e1f30; outline-offset: -10px;
+  box-shadow: 0 2px 3px rgba(40, 30, 24, 0.25), 6px 18px 26px rgba(40, 30, 24, 0.3);
+}
+.atelier-carte-sur { margin: 0 0 6px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #6e1f30; }
+.atelier-carte h3 {
+  margin: 0; font-family: var(--large); font-weight: 800; font-stretch: 120%; text-transform: uppercase;
+  font-size: clamp(1.3rem, 2.2vw, 2rem); line-height: 1.05;
+}
+.atelier-carte-texte { margin: 14px 0 0; font-size: clamp(0.95rem, 1.15vw, 1.08rem); line-height: 1.6; }
+.atelier-carte-texte small { display: block; margin-bottom: 8px; color: #6e1f30; font-size: 0.85em; font-weight: 600; }
+.atelier-detail-fermer {
+  position: absolute; top: 12px; right: 14px; width: 34px; height: 34px; border: 0; background: none;
+  font: inherit; font-size: 1rem; color: #2b1d17; cursor: pointer;
+}
+.atelier-detail.accent .atelier-carte-sur { color: var(--accent-texte); }
 
 /* ---------- Un projet : volet de côté, comme GitHub et le CV ---------- */
 .projet { padding: clamp(60px, 10vh, 120px) calc(var(--marge) + 50px) 48px 0; }
@@ -589,6 +652,9 @@ a { color: inherit; }
   .github-intro { white-space: normal; }
   .cv { padding: 70px var(--marge) 40px; }
   .apropos { padding: 70px var(--marge) 40px; }
+  .atelier { --l: 100%; }
+  .atelier-detail { inset: 0; grid-template-columns: 1fr; align-content: center; padding: 70px var(--marge) 30px; }
+  .atelier-detail-image { max-height: 34vh; }
   .projet { padding: 70px var(--marge) 40px; }
   .projet-ecrans.telephones { grid-template-columns: repeat(2, 1fr); }
   .projet-parcours { grid-template-columns: repeat(2, 1fr); }

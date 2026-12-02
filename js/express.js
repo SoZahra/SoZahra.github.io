@@ -12,7 +12,6 @@
 import { creerTrousseau } from "./express-trousseau.js";
 import { introAJouer, jouerIntro } from "./express-intro.js";
 import { rendreCV } from "./cv-rendu.js";
-import { creerObjets } from "./express-objets.js";
 import { ecouterSecousses } from "./express-secousse.js";
 
 const P = window.PROJETS_CLASSIQUE || { liste: [] };
@@ -220,6 +219,179 @@ const enCeMoment = document.getElementById("en-ce-moment");
 if (W.enCeMoment) {
   enCeMoment.append(el("span", "en-ce-moment-titre", "En ce moment"), el("span", "", W.enCeMoment));
 } else enCeMoment.hidden = true;
+
+/* son coin : le tableau en liège et l'étagère en laiton (atelier dans
+   js/whoami.js). Chaque objet est un bouton ; au clic, il vient en grand
+   (sa copie glisse de sa place jusqu'au premier plan) avec sa carte en lin. */
+// le texte d'un objet : un champ de whoami.js ("devise", "histoire.0",
+// "faire.1"…) ou le texte tel quel
+function texteAtelier(cle) {
+  if (!cle || !/^[a-zA-Z]+(\.\d+)?$/.test(cle)) return cle || "";
+  const [champ, n] = cle.split(".");
+  let v = W[champ];
+  if (n !== undefined) v = v?.[+n];
+  if (v && typeof v === "object") v = v.texte;
+  return typeof v === "string" ? v : cle;
+}
+const atelier = document.getElementById("atelier");
+// le dessus de la planche (en % de la hauteur de la scène) : les objets y sont posés
+const PLANCHE = 75.1;
+/* Les objets de l'étagère s'attrapent : on les soulève, on les déplace, et
+   lâchés ils retombent sur la planche (petit rebond). Un clic sans bouger
+   ouvre l'objet, comme avant. */
+// rien ne se chevauche sur la planche : de gauche à droite, chaque objet
+// commence après le précédent (1 % d'écart), puis, si ça déborde à droite,
+// on repousse de droite à gauche. Les objets déplacés glissent.
+function faireDeLaPlace(pose) {
+  const largeur = atelier.getBoundingClientRect().width;
+  const objets = [...atelier.querySelectorAll(".atelier-objet.etagere")].map((el) => ({
+    el, x: parseFloat(el.style.left), demi: (el.offsetWidth / largeur) * 50,
+  }));
+  objets.sort((a, b) => a.x - b.x || (a.el === pose ? -1 : 1));
+  const avant = objets.map((o) => o.x), ECART = 1;
+  for (let i = 0; i < objets.length; i++) {
+    const min = i ? objets[i - 1].x + objets[i - 1].demi + ECART + objets[i].demi : 2 + objets[i].demi;
+    objets[i].x = Math.max(objets[i].x, min);
+  }
+  for (let i = objets.length - 1; i >= 0; i--) {
+    const max = i < objets.length - 1 ? objets[i + 1].x - objets[i + 1].demi - ECART - objets[i].demi : 98 - objets[i].demi;
+    objets[i].x = Math.min(objets[i].x, max);
+  }
+  objets.forEach((o, i) => {
+    if (Math.abs(o.x - avant[i]) < 0.05) return;
+    o.el.style.left = `${o.x}%`;
+    if (!reduit && o.el !== pose) {
+      o.el.animate([{ left: `${avant[i]}%` }, { left: `${o.x}%` }], { duration: 380, easing: "cubic-bezier(0.3, 0.7, 0.2, 1)" });
+    }
+  });
+}
+function deplacable(b) {
+  b.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || objetEnGrand) return;
+    const scene = atelier.getBoundingClientRect();
+    const x0 = e.clientX, y0 = e.clientY;
+    const gauche0 = parseFloat(b.style.left), haut0 = parseFloat(b.style.top);
+    let bouge = false, penche = 0;
+    b.getAnimations().forEach((a) => a.cancel());
+    const suivre = (ev) => {
+      if (!bouge && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
+      if (!bouge) { bouge = true; b.classList.add("tenu"); b.setPointerCapture(ev.pointerId); }
+      const demi = (b.offsetWidth / scene.width) * 50;
+      const x = Math.min(98 - demi, Math.max(2 + demi, gauche0 + ((ev.clientX - x0) / scene.width) * 100));
+      const y = Math.min(PLANCHE, Math.max(PLANCHE - 40, haut0 + ((ev.clientY - y0) / scene.height) * 100));
+      b.style.left = `${x}%`;
+      b.style.top = `${y}%`;
+      // il penche dans le sens où on le tire, puis se redresse
+      penche = Math.max(-14, Math.min(14, penche * 0.7 + ev.movementX * 0.9));
+      b.style.setProperty("--r", `${penche}deg`);
+    };
+    const lacher = () => {
+      removeEventListener("pointermove", suivre);
+      removeEventListener("pointerup", lacher);
+      removeEventListener("pointercancel", lacher);
+      if (!bouge) return;
+      b.classList.remove("tenu");
+      b.style.setProperty("--r", "0deg");
+      b.dataset.glisse = "1";
+      setTimeout(() => delete b.dataset.glisse, 0); // (après le clic qui suit)
+      // il retombe sur la planche, et les autres se poussent pour lui faire place
+      faireDeLaPlace(b);
+      const de = parseFloat(b.style.top);
+      b.style.top = `${PLANCHE}%`;
+      if (reduit || de >= PLANCHE - 0.2) return;
+      const chute = Math.sqrt((PLANCHE - de) / 40);
+      b.animate([
+        { top: `${de}%`, easing: "cubic-bezier(0.5, 0, 1, 1)" },
+        { top: `${PLANCHE}%`, offset: 0.72, easing: "ease-out" },
+        { top: `${PLANCHE - Math.min(2, (PLANCHE - de) * 0.08)}%`, offset: 0.86, easing: "ease-in" },
+        { top: `${PLANCHE}%` },
+      ], { duration: 260 + 420 * chute });
+    };
+    addEventListener("pointermove", suivre);
+    addEventListener("pointerup", lacher);
+    addEventListener("pointercancel", lacher);
+  });
+}
+const tableauLiege = document.getElementById("atelier-tableau");
+(W.atelier || []).forEach((o) => {
+  const b = el("button", `atelier-objet ${o.ou}${o.accent ? " accent" : ""}`);
+  b.type = "button";
+  b.setAttribute("aria-label", `${o.sur} : ${o.titre}`);
+  const img = el("img", "atelier-image");
+  Object.assign(img, { src: o.src, alt: "", draggable: false, decoding: "async" });
+  // le bouton prend les proportions de son image
+  img.addEventListener("load", () => { b.style.aspectRatio = `${img.naturalWidth} / ${img.naturalHeight}`; }, { once: true });
+  b.append(img);
+  Object.assign(b.style, { left: `${o.x}%`, top: o.ou === "tableau" ? `${o.y}%` : `${PLANCHE}%`, height: `${o.h}%` });
+  b.style.setProperty("--r", `${o.r || 0}deg`);
+  if (o.punaise) {
+    const p = el("span", "atelier-punaise");
+    Object.assign(p.style, { left: `${o.punaise[0] * 100}%`, top: `${o.punaise[1] * 100}%` });
+    b.append(p);
+  }
+  if (o.mot) {
+    const [mot, x, y, taille] = o.mot, m = el("span", "atelier-mot", mot);
+    Object.assign(m.style, { left: `${x}%`, top: `${y}%`, fontSize: `${taille}cqw` });
+    b.append(m);
+  }
+  // (un objet qu'on vient de déplacer ne s'ouvre pas)
+  b.addEventListener("click", () => { if (!b.dataset.glisse) montrerObjet(b, o); });
+  if (o.ou === "etagere") deplacable(b);
+  (o.ou === "tableau" ? tableauLiege : atelier).append(b);
+});
+
+const detail = document.getElementById("atelier-detail");
+const detailImage = document.getElementById("atelier-detail-image");
+const detailCarte = detail.querySelector(".atelier-carte");
+let objetEnGrand = null;
+// l'image en grand part de la place de l'objet (ou y retourne)
+function trajet(b, o) {
+  const de = b.getBoundingClientRect(), vers = detailImage.getBoundingClientRect();
+  return [
+    { transform: `translate(${de.left - vers.left}px, ${de.top - vers.top}px) scale(${de.width / vers.width}, ${de.height / vers.height}) rotate(${o.r || 0}deg)` },
+    { transform: "none" },
+  ];
+}
+async function montrerObjet(b, o) {
+  if (objetEnGrand) return;
+  objetEnGrand = { b, o };
+  detailImage.src = o.src;
+  document.getElementById("atelier-detail-sur").textContent = o.sur || "";
+  document.getElementById("atelier-detail-titre").textContent = o.titre || "";
+  const texte = document.getElementById("atelier-detail-texte");
+  texte.textContent = texteAtelier(o.texte);
+  if (o.sous) texte.prepend(el("small", "", texteAtelier(o.sous)));
+  detail.classList.toggle("accent", Boolean(o.accent));
+  try { await detailImage.decode(); } catch (e) { /* tant pis : sans glissement */ }
+  detail.hidden = false;
+  b.classList.add("en-grand");
+  document.getElementById("atelier-detail-fermer").focus({ preventScroll: true });
+  if (reduit) return;
+  detailImage.animate(trajet(b, o), { duration: 480, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+  detailCarte.animate([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }],
+    { duration: 360, delay: 140, easing: "ease-out", fill: "backwards" });
+}
+async function reposerObjet(vite) {
+  if (!objetEnGrand) return;
+  const { b, o } = objetEnGrand;
+  objetEnGrand = null;
+  if (!reduit && !vite) {
+    detailCarte.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" });
+    const retour = detailImage.animate(trajet(b, o).reverse(), { duration: 380, easing: "cubic-bezier(0.4, 0, 0.6, 1)", fill: "forwards" });
+    detail.animate([{ backgroundColor: "rgba(201, 201, 199, 0.86)" }, { backgroundColor: "rgba(201, 201, 199, 0)" }], { duration: 380, fill: "forwards" });
+    await retour.finished.catch(() => {});
+  }
+  detail.hidden = true;
+  detail.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+  b.classList.remove("en-grand");
+  if (!vite) b.focus({ preventScroll: true });
+}
+document.getElementById("atelier-detail-fermer").addEventListener("click", () => reposerObjet());
+detail.addEventListener("click", (e) => { if (e.target === detail) reposerObjet(); });
+// Échap : d'abord l'objet en grand, pas tout le volet
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && objetEnGrand) { e.stopImmediatePropagation(); e.preventDefault(); reposerObjet(); }
+}, true);
 
 /* ---------- Contact ---------- */
 const email = document.getElementById("email");
@@ -500,18 +672,21 @@ function coudreBulle(bulle) {
   bulle.prepend(svg);
 }
 
-function parler(texte) {
-  const tete = sceneTrousseau.querySelector(".breloque-paupieres");
-  if (!tete) return;
-  try { sessionStorage.setItem("elle-a-parle", "1"); } catch (e) { /* tant pis */ }
-  const bulle = el("p", "bulle");
+// une bulle (nom + texte) qui suit l'élément cible, à sa droite (à sa
+// gauche s'il n'y a pas la place) ; retirer() la fait disparaître.
+// haut : où arrive la pointe, en fraction de la hauteur de la cible ;
+// dessus : la bulle au-dessus de la cible, sa pointe (en bas, à 7 % de
+// sa largeur) sur le milieu de la cible.
+const POINTE = 0.07;
+function bulleSur(cible, nom, texte, { classe = "", haut = 0.1, dessus = false } = {}) {
+  const bulle = el("p", `bulle ${classe}`);
   bulle.setAttribute("role", "status");
   // tout le texte est là dès le début, la suite encore invisible : les
   // mots ne sautent pas d'une ligne à l'autre pendant l'écriture
   const dit = el("span"), reste = el("span", "bulle-reste", texte);
   const mots = el("span", "bulle-texte");
   mots.append(dit, reste);
-  bulle.append(el("span", "bulle-nom", "Fatima"), mots);
+  bulle.append(el("span", "bulle-nom", nom), mots);
   document.body.append(bulle);
   if (BULLE_TISSU) {
     // la vraie bulle en lin brodé (image), le texte imprimé dans la toile
@@ -520,18 +695,34 @@ function parler(texte) {
     Object.assign(fond, { src: "images/porte-cles/bulle.webp", alt: "", draggable: false });
     bulle.prepend(fond);
   } else coudreBulle(bulle);
-  // la bulle suit sa tête ; à droite d'elle, sinon à gauche s'il n'y a pas la place
   let suivre = 0;
   const placer = () => {
-    const r = tete.getBoundingClientRect(), l = bulle.offsetWidth;
-    const aGauche = r.right + r.width * 0.5 + l > innerWidth - 12;
+    const r = cible.getBoundingClientRect(), l = bulle.offsetWidth, ecart = Math.min(r.width * 0.5, 30);
+    // à ne pas dépasser : le bord de l'écran, ou le volet de côté ouvert
+    const cote = document.documentElement.classList.contains("trousseau-de-cote") && innerWidth > 760;
+    const limite = cote ? innerWidth * 0.44 : innerWidth - 12;
+    const cx = r.left + r.width / 2;
+    const aGauche = dessus ? cx - l * POINTE + l > limite : r.right + ecart + l > limite;
     bulle.classList.toggle("a-gauche", aGauche);
-    const x = aGauche ? r.left - r.width * 0.5 - l : r.right + r.width * 0.5;
-    bulle.style.transform = `translate(${Math.round(x)}px, ${Math.round(r.top - bulle.offsetHeight * 0.9)}px)`;
+    const x = dessus ? (aGauche ? cx - l * (1 - POINTE) : cx - l * POINTE)
+      : (aGauche ? r.left - ecart - l : r.right + ecart);
+    bulle.style.transform = `translate(${Math.round(x)}px, ${Math.round(r.top + r.height * haut - bulle.offsetHeight)}px)`;
     suivre = requestAnimationFrame(placer);
   };
   placer();
   requestAnimationFrame(() => bulle.classList.add("visible"));
+  const retirer = () => {
+    bulle.classList.remove("visible");
+    setTimeout(() => { cancelAnimationFrame(suivre); bulle.remove(); }, 400);
+  };
+  return { bulle, dit, reste, retirer };
+}
+
+function parler(texte) {
+  const tete = sceneTrousseau.querySelector(".breloque-paupieres");
+  if (!tete) return;
+  try { sessionStorage.setItem("elle-a-parle", "1"); } catch (e) { /* tant pis */ }
+  const { dit, reste, retirer } = bulleSur(tete, "Fatima", texte);
   // lettre à lettre (d'un coup si les animations sont réduites)
   let k = 0, ecrire = 0;
   if (reduit) { dit.textContent = texte; reste.textContent = ""; }
@@ -546,8 +737,7 @@ function parler(texte) {
   const fermer = () => {
     clearInterval(ecrire); trousseau.parle(false);
     removeEventListener("pointerdown", fermer, true);
-    bulle.classList.remove("visible");
-    setTimeout(() => { cancelAnimationFrame(suivre); bulle.remove(); }, 400);
+    retirer();
   };
   addEventListener("pointerdown", fermer, true);
   setTimeout(fermer, 7000);
@@ -613,16 +803,11 @@ const volets = {
   cv: document.getElementById("cv"), projet: document.getElementById("projet"),
 };
 let voletOuvert = null, avantVolet = null;
-// ses objets (café, caméra, console…) tombent avec le volet À propos
-const objets = creerObjets({
-  objets: W.objets || [], reduit,
-  // son porte-clé (le n° 0 du trousseau) : les objets s'y cognent et le poussent
-  perso: { boite: () => trousseau?.boite(0) ?? null, pousser: (vx, vy) => trousseau?.pousser(0, vx, vy) },
-});
-// secouer le téléphone : le trousseau (et les objets, s'ils sont là) bougent
-if (!reduit) ecouterSecousses((ax, ay) => { trousseau?.secouer(ax, ay); objets.secouer(ax, ay); });
+// secouer le téléphone : le trousseau bouge
+if (!reduit) ecouterSecousses((ax, ay) => trousseau?.secouer(ax, ay));
 function ouvrirVolet(id) {
   if (!volets[id] || voletOuvert === id) return;
+  aTouche = true; // on a trouvé comment naviguer : elle n'a plus besoin de le dire
   rangerFiches(false, id !== "projet"); // vers un projet : le dossier reste seul
   if (voletOuvert) fermerVolet(true);
   else avantVolet = document.activeElement;
@@ -630,14 +815,15 @@ function ouvrirVolet(id) {
   const v = volets[id];
   document.documentElement.classList.add("volet-ouvert"); // ne reste que le logo
   // un volet « de côté » : on garde son porte-clé, les autres se décrochent
-  const garde = breloques.findIndex((b) => b.volet === id);
+  // (À propos : son coin prend toute la place au milieu, le trousseau s'efface)
+  const garde = id === "apropos" ? -1 : breloques.findIndex((b) => b.volet === id);
+  document.documentElement.classList.toggle("trousseau-cache", id === "apropos");
   if (garde >= 0) {
     document.documentElement.classList.add("trousseau-de-cote");
     trousseau?.decrocher(garde);
   }
   if (id === "github") remplirGithub();
   if (id === "cv") remplirCV();
-  if (id === "apropos") objets.montrer();
   v.inert = false;
   v.scrollTop = 0;
   v.classList.add("ouvert");
@@ -647,13 +833,14 @@ function ouvrirVolet(id) {
 }
 function fermerVolet(remplace) {
   if (!voletOuvert) return;
+  reposerObjet(true);
   const v = volets[voletOuvert];
-  if (voletOuvert === "apropos") objets.cacher();
   if (document.documentElement.classList.contains("trousseau-de-cote")) {
     // tout revient : le trousseau au milieu, les porte-clés retombent
     document.documentElement.classList.remove("trousseau-de-cote");
     trousseau?.raccrocher();
   }
+  document.documentElement.classList.remove("trousseau-cache");
   v.classList.remove("ouvert");
   v.inert = true;
   voletOuvert = null;

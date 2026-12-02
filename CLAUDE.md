@@ -127,13 +127,28 @@ en touches (corail `#ff4a3d`), rien de trop sombre, du simple.
   sur le crochet (`raccrocher()`). Dès qu'un volet est ouvert (classe
   `volet-ouvert`), il ne reste que le logo : nom, métier et menu s'effacent. Mécanisme à étendre aux autres
   porte-clés si elle le valide.
-- Son porte-clé → volet À propos de côté (même mécanisme) : devise,
-  histoire (BROUILLON tiré du CV, `histoire` dans js/whoami.js), « Ce que
-  je fais » (`faire`), « En ce moment » (`enCeMoment`). Outils et parcours
-  n'y sont plus (ils sont dans le CV). Ses OBJETS (café, caméra, console ; `objets`
-  dans whoami.js, images dans `images/objets/`) tombent à l'ouverture, en
-  bas à gauche, on les attrape et les lance PARTOUT sur la page (murs = bords de l'écran) (Matter.js,
-  `js/express-objets.js`) ; à la fermeture ils tombent hors de l'écran.
+- Son porte-clé → volet À propos, AU MILIEU, le trousseau s'efface (classe
+  `trousseau-cache` ; elle ne voulait plus la poupée à gauche). Déc. 2026 : PLUS
+  DE TEXTE À LIRE, son COIN : des choses punaisées au mur (sur le gris de
+  la page : le tableau en liège a été essayé puis retiré, `tableau.webp`
+  gardé) et une étagère en laiton vieilli (images/atelier/, faites par elle
+  avec Gemini ; texte et punaise générés DANS l'image, plus propre que du
+  texte HTML posé dessus). Punaisés : étiquette corail « En ce moment » (la seule touche
+  vive, pour les recruteurs), polaroid (devise), badge TF1 et carte École 42
+  (histoire) ; sur l'étagère : cahier de dessin (Design), clavier (Code),
+  caméra (Motion), console (ce qui lui plaît), café. Données : `atelier`
+  dans js/whoami.js (place, taille, punaise, texte = champ du fichier).
+  Chaque objet est un bouton : au clic il glisse au premier plan avec une
+  carte en lin cousue (`montrerObjet` / `reposerObjet` dans js/express.js ;
+  Échap repose l'objet sans fermer le volet). Les objets de l'étagère
+  s'attrapent (`deplacable`) : soulevés, ils penchent dans le sens du
+  geste, lâchés ils retombent sur la planche avec un petit rebond et les
+  voisins se poussent (`faireDeLaPlace`, jamais de chevauchement). Tailles
+  à l'échelle des vrais objets (clavier le plus grand). Tout le texte reste dans la
+  page, caché à l'écran (`.cache-visuel`), pour lecteurs d'écran et SEO.
+  Essayés puis refusés le même jour : objets lancés partout (Matter.js,
+  retiré), puis objets en breloques sur l'anneau (« ils tiennent presque
+  à l'horizontale »).
 - Porte-clé CV → volet CV de côté (même mécanisme que GitHub) : son CV
   en page web. Source unique `js/cv.js` (version GÉNÉRALE tirée de ses CV
   TF1, SANS téléphone : choix de Fatima), mise en page `js/cv-rendu.js` +

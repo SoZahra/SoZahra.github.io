@@ -77,11 +77,15 @@
   `bulle.webp` : bulle de parole en lin brodé, image générée par IA
   (Gemini, par elle), détourée avec rembg (IS-Net, intérieur rempli).
 
-- `images/objets/` — ses objets du volet À propos (café, caméra, console, carnet à dessin) :
-  images générées par IA (Gemini / Nano Banana) dans le style des
-  porte-clés, détourées avec rembg (IS-Net), réduites pour le web.
-- `js/vendor/matter.min.js` — Matter.js 0.20.0 (moteur physique 2D),
-  par Liam Brummitt, licence MIT : https://github.com/liabru/matter-js
+- `images/atelier/` — son coin du volet À propos (décembre 2026) : tableau
+  en liège, étagère, punaise, étiquette, polaroid, badge, carte, clavier,
+  cahier de dessin, caméra, console, tasse : images générées par IA
+  (Gemini, par elle) dans le style des porte-clés, détourées avec rembg
+  (IS-Net ; intérieur rempli, sauf les vrais trous : anse, piton) ; pitons
+  retirés des objets posés sur l'étagère ; bords décontaminés (gris du fond
+  retiré des fibres). Étiquette, polaroid, badge et carte : texte et
+  punaise générés avec l'image ; sous-titre du badge effacé pour ce site.
+  Réduites pour le web.
 
 ## Polices
 

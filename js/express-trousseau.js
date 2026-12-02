@@ -667,8 +667,7 @@ export function creerTrousseau(scene, { breloques, reduit, auSurvol, tomber, enA
         }, 70 * k++);
       });
     },
-    // pour les objets d'À propos (js/express-objets.js) : où est le
-    // porte-clé n° i à l'écran (centre, angle, taille), et le pousser
+    // où est le porte-clé n° i à l'écran (centre, angle, taille), et le pousser
     boite(i) {
       const it = items[i];
       if (!it || it.parti || gele || reduit) return null;
