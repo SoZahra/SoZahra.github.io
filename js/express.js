@@ -793,8 +793,10 @@ function bulleSur(cible, nom, texte, { classe = "", haut = 0.1, dessus = false }
     const cx = r.left + r.width / 2;
     const aGauche = dessus ? cx - l * POINTE + l > limite : r.right + ecart + l > limite;
     bulle.classList.toggle("a-gauche", aGauche);
-    const x = dessus ? (aGauche ? cx - l * (1 - POINTE) : cx - l * POINTE)
+    let x = dessus ? (aGauche ? cx - l * (1 - POINTE) : cx - l * POINTE)
       : (aGauche ? r.left - ecart - l : r.right + ecart);
+    // (au téléphone, la place manque des deux côtés : elle reste dans l'écran)
+    x = Math.max(8, Math.min(x, innerWidth - l - 8));
     bulle.style.transform = `translate(${Math.round(x)}px, ${Math.round(r.top + r.height * haut - bulle.offsetHeight)}px)`;
     suivre = requestAnimationFrame(placer);
   };

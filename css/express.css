@@ -248,6 +248,11 @@ a { color: inherit; }
 .bulle.tissu .bulle-texte { color: #3d1520; font-weight: 500; }
 .bulle.tissu.a-gauche { transform-origin: 100% 100%; }
 .bulle-reste { color: transparent; }
+/* au téléphone : plus petite, à côté de sa tête sans sortir de l'écran */
+@media (max-width: 760px) {
+  .bulle.tissu { width: 10.5rem; padding: 0.6rem 1.2rem 2.3rem 1.3rem; font-size: 0.78rem; line-height: 1.3; }
+  .bulle.tissu .bulle-nom { font-size: 0.56rem; margin-bottom: 0.1rem; }
+}
 
 /* la légende : où mène le porte-clé survolé */
 .trousseau-legende {
@@ -342,6 +347,11 @@ a { color: inherit; }
   pointer-events: none; transition: opacity 0.3s;
 }
 .fiches-ouvertes .signature, .volet-ouvert .signature { opacity: 0; }
+/* au téléphone : la signature tout en bas, le bouton « Secoue ton téléphone » juste au-dessus */
+@media (max-width: 760px) {
+  .signature { font-size: 0.58rem; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  body .secousse-bouton { bottom: calc(44px + env(safe-area-inset-bottom, 0px)); }
+}
 
 /* ---------- Les volets (À propos, Contact) ----------
    Fixés par-dessus l'accueil, sous le logo, la colonne et le menu ; si le
