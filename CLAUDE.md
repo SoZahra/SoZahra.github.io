@@ -85,13 +85,36 @@ en touches (corail `#ff4a3d`), rien de trop sombre, du simple.
   (`anneau.webp`, `crochet.webp` ; les anciens dorés brillants en
   `anneau-dore.webp`, `crochet-dore.webp` — `ANNEAU_RAYON`/`ANNEAU_TUBE` et
   le `transform`/`clip-path` du crochet dans `css/express.css` recalés sur
-  les nouvelles images). Les autres porte-clés restent à refaire dans ce
-  style. Chaînes dorées remplacées par un FIL DE LAINE MOHAIR
+  les nouvelles images). Chaînes dorées remplacées par un FIL DE LAINE MOHAIR
   bordeaux comme son gilet (`FIL` dans express-trousseau.js : cœur flou + fibres
-  fixes le long du fil) ; essayés puis refusés : cordon ciré écru, puis brun
+  fixes le long du fil ; il fait 3 tours serrés autour du tube de l'anneau, `dessinerTours`, sur un canevas posé devant l'anneau ; et 2 tours autour du piton de chaque porte-clé, `dessinerToursPiton`, dans un petit canevas `.breloque-tours` à l'intérieur du porte-clé) ; essayés puis refusés : cordon ciré écru, puis brun
   (« pas cohérent avec le reste »). Anneau laiton vieilli, crochet en fer vissé
   (fondu `mask-image` là où il traverse l'anneau). Son grain de beauté (au-dessus de la lèvre, à
-  droite) manque sur la nouvelle image.
+  droite) manque sur la nouvelle image. Elle veut la retoucher pour qu'elle lui ressemble
+  plus (plus tard). Le 2 déc. 2026, TOUS les porte-clés sont passés dans ce
+  style (faits par elle avec Gemini, détourés rembg IS-Net : elle `me.jpg`,
+  dossier feutre bordeaux `doss.jpg`, son dos vide `dossVide.jpg`, enveloppe
+  lin + cachet de cire, CV papier brodé, ordinateur pâte à modeler), pitons
+  en laiton vieilli inclus. `anneau: [x, y]` = haut du piton ; le rabat du
+  grand dossier (`.dossier-devant img` clip-path) est recalé sur ce feutre.
+  Elle CLIGNE DES YEUX (toutes les 1,5 à 4 s, parfois deux fois) : seule la
+  zone des yeux de sa version yeux fermés (`eyesclose.jpg`, même cadrage que
+  `me.jpg`) est découpée avec un bord fondu dans `fatima-yeux-fermes.webp`,
+  posée sur l'image (`paupieres` dans js/express.js, en fractions de l'image)
+  et affichée 170 ms (`cligner` dans express-trousseau.js). Une version
+  mi-close est possible si le clignement paraît brusque.
+  Elle PARLE si personne n'a touché un porte-clé 10 s après l'arrivée du
+  trousseau (`parler` dans js/express.js) : bulle EN LIN BRODÉ : la
+  sienne faite avec Gemini (`bulle.webp`, vide ; texte en HTML imprimé dans
+  la toile, `mix-blend-mode: multiply`) ; la version SVG d'avant
+  (`coudreBulle`, `lin.webp`) reste derrière `BULLE_TISSU = false`. À côté
+  de sa tête, elle la suit, texte lettre à lettre, « Clique » ou « Touche » (téléphone), une fois
+  par visite (sessionStorage `elle-a-parle`). Sa bouche s'ouvre et se ferme pendant
+  l'écriture (`parle()` du trousseau) : `fatima-bouche.webp` = les lèvres
+  seules de `openmouth.jpg` (Gemini y avait changé les yeux et la taille de
+  la tête : image recalée sur `me.jpg` par les grains de beauté et le nez,
+  échelle 1,03, +16 px ; teinte des lèvres ramenée à l'original, fente sur
+  la lèvre du bas effacée), déclarée `bouche` comme `paupieres`.
 - PAS DE DÉFILEMENT (novembre 2026) : tout se passe sur l'accueil.
   À propos et Contact sont des volets (`.volet`) qui s'ouvrent par-dessus
   (liens #apropos / #contact, porte-clés, menu), fermés par ✕, Échap ou

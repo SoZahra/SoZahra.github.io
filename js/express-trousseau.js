@@ -54,6 +54,11 @@ export function creerTrousseau(scene, { breloques, reduit, auSurvol, tomber, enA
   toile.className = "trousseau-chaines";
   toile.setAttribute("aria-hidden", "true");
   const ctx = toile.getContext("2d");
+  // les tours de fil autour de l'anneau passent DEVANT le métal : autre canevas
+  const toileTours = document.createElement("canvas");
+  toileTours.className = "trousseau-tours";
+  toileTours.setAttribute("aria-hidden", "true");
+  const ctxTours = toileTours.getContext("2d");
   const liste = document.createElement("ul");
   liste.className = "breloques";
   const anneau = document.createElement("div");
@@ -61,7 +66,7 @@ export function creerTrousseau(scene, { breloques, reduit, auSurvol, tomber, enA
   const imgAnneau = document.createElement("img");
   Object.assign(imgAnneau, { className: "anneau-metal", src: "images/porte-cles/anneau.webp", alt: "", draggable: false });
   anneau.append(imgAnneau);
-  scene.append(toile, liste, anneau);
+  scene.append(toile, liste, anneau, toileTours);
 
   // l'anneau : un pendule autour du crochet (angle et angle au pas d'avant)
   const A = { phi: 0, ophi: 0 };
@@ -95,12 +100,36 @@ export function creerTrousseau(scene, { breloques, reduit, auSurvol, tomber, enA
     if (b.etiquette) objet.setAttribute("aria-label", b.etiquette);
     const img = document.createElement("img");
     Object.assign(img, { src: b.src, alt: "", decoding: "async", draggable: false });
-    objet.append(img);
+    // les tours de fil autour de son piton : dans le porte-clé, ils tournent avec lui
+    const tours = document.createElement("canvas");
+    tours.className = "breloque-tours";
+    tours.setAttribute("aria-hidden", "true");
+    objet.append(img, tours);
+    // ses yeux fermés : juste la zone des yeux, posée sur l'image (b.paupieres,
+    // en fractions de l'image), qu'on fait apparaître le temps d'un clignement
+    if (b.paupieres) {
+      const p = b.paupieres, yeux = document.createElement("img");
+      Object.assign(yeux, { src: p.src, alt: "", className: "breloque-paupieres", decoding: "async", draggable: false });
+      Object.assign(yeux.style, { left: `${p.x * 100}%`, top: `${p.y * 100}%`, width: `${p.w * 100}%`, height: `${p.h * 100}%`,
+        transformOrigin: `${((0.5 - p.x) / p.w) * 100}% ${(-p.y / p.h) * 100}%` }); // = haut-milieu du porte-clé
+      objet.append(yeux);
+      if (!reduit) cligner(yeux);
+    }
+    // sa bouche ouverte, pareil (quand elle parle)
+    let bouche = null;
+    if (b.bouche) {
+      const p = b.bouche;
+      bouche = document.createElement("img");
+      Object.assign(bouche, { src: p.src, alt: "", className: "breloque-paupieres breloque-bouche", decoding: "async", draggable: false });
+      Object.assign(bouche.style, { left: `${p.x * 100}%`, top: `${p.y * 100}%`, width: `${p.w * 100}%`, height: `${p.h * 100}%`,
+        transformOrigin: `${((0.5 - p.x) / p.w) * 100}% ${(-p.y / p.h) * 100}%` });
+      objet.append(bouche);
+    }
     li.append(objet);
     liste.append(li);
 
     const it = {
-      b, li, objet, alpha, alpha0: alpha, alphaCible: alpha, i, libre: false, parti: false,
+      b, li, objet, tours, bouche, parole: 0, alpha, alpha0: alpha, alphaCible: alpha, i, libre: false, parti: false,
       repos: Math.sign(alpha) * (b.penche ?? Math.min(Math.abs(alpha) * ECARTEMENT, PENCHE_MAX)),
       pts: [], L: 1, c: 1, w: 1, h: 1, dAB: 1, angleRepos: 0, sansClic: false,
     };
@@ -125,6 +154,22 @@ export function creerTrousseau(scene, { breloques, reduit, auSurvol, tomber, enA
     return it;
   });
   const point = (x, y, w) => ({ x, y, ox: x, oy: y, w });
+
+  // un clignement de temps en temps (toutes les 1,5 à 4 s), parfois double
+  function cligner(yeux) {
+    const fois = () => yeux.animate(
+      [{ opacity: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }],
+      { duration: 170, easing: "ease-in-out" }
+    ).finished;
+    const suivant = () => setTimeout(async () => {
+      if (!document.hidden) {
+        await fois();
+        if (Math.random() < 0.2) { await new Promise((r) => setTimeout(r, 120)); await fois(); }
+      }
+      suivant();
+    }, 1500 + Math.random() * 2500);
+    suivant();
+  }
   const oeillet = (it) => it.pts[it.pts.length - 2];
   const milieu = (it) => it.pts[it.pts.length - 1];
 
@@ -146,9 +191,9 @@ export function creerTrousseau(scene, { breloques, reduit, auSurvol, tomber, enA
     anneau.style.setProperty("--u", `${u}px`);
     liste.style.setProperty("--u", `${u}px`);
     const dpr = Math.min(2, devicePixelRatio || 1);
-    toile.width = Math.round(W * dpr);
-    toile.height = Math.round(Hs * dpr);
+    [toile, toileTours].forEach((t) => { t.width = Math.round(W * dpr); t.height = Math.round(Hs * dpr); });
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctxTours.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     // chaque porte-clé repart d'aplomb, dans la direction où il penche au repos
     A.phi = A.ophi = 0;
@@ -166,6 +211,7 @@ export function creerTrousseau(scene, { breloques, reduit, auSurvol, tomber, enA
       it.angleRepos = Math.atan2(dy, dx);
       it.objet.style.width = `${it.w}px`;
       it.objet.style.height = `${it.h}px`;
+      dessinerToursPiton(it, dpr);
       const a = attache(it), s = Math.sin(it.repos), co = Math.cos(it.repos);
       it.pts = [];
       for (let k = 0; k <= n; k++) it.pts.push(point(a.x - s * k * it.L, a.y + co * k * it.L, k === n ? POIDS_OBJET / it.masse : 1));
@@ -294,6 +340,7 @@ export function creerTrousseau(scene, { breloques, reduit, auSurvol, tomber, enA
   function dessiner() {
     anneau.style.transform = `translate(${hx}px, ${hy + (chute ? chute.y : 0)}px) rotate(${A.phi}rad)`;
     ctx.clearRect(0, 0, W, Hs);
+    ctxTours.clearRect(0, 0, W, Hs);
     items.forEach((it) => {
       if (it.parti) return;
       const o = oeillet(it), m = milieu(it);
@@ -301,7 +348,66 @@ export function creerTrousseau(scene, { breloques, reduit, auSurvol, tomber, enA
       const [fx, fy] = it.b.anneau;
       it.objet.style.transform = `translate(${o.x}px, ${o.y}px) rotate(${rot}rad) translate(${-fx * it.w}px, ${-fy * it.h}px)`;
       dessinerChaine(it.pts.slice(0, -1));
+      if (!it.libre) dessinerTours(it);
     });
+  }
+
+  // le fil ne sort pas de nulle part : il fait quelques tours serrés autour
+  // du tube de l'anneau, là où il s'accroche, puis descend
+  const TOURS = 3;
+  function dessinerTours(it) {
+    const a = attache(it), dy = chute ? chute.y : 0;
+    // centre de l'anneau, puis directions radiale (vers l'extérieur) et tangente
+    const cx = hx - R * Math.sin(A.phi), cy = hy + dy + R * Math.cos(A.phi);
+    const rx = (a.x - cx) / R, ry = (a.y - cy) / R;
+    const demi = (0.5 * ANNEAU_TUBE * R) / ANNEAU_RAYON; // demi-épaisseur du tube
+    enrouler(ctxTours, a, rx, ry, demi, TOURS, 1000 * (it.i + 1));
+  }
+
+  // pareil en bas du fil, autour du piton vissé en haut du porte-clé (2 tours,
+  // le piton est plus fin). Repère du porte-clé : le haut du piton est
+  // horizontal, son milieu au point d'attache (b.anneau), le haut de l'image
+  // au ras du métal, d'où la demi-épaisseur = y du point d'attache.
+  const TOURS_PITON = 2;
+  function dessinerToursPiton(it, dpr) {
+    const [fx, fy] = it.b.anneau, t = it.tours;
+    const demi = Math.max(fy * it.h, 0.25 * u);
+    const lw = 4 * u, lh = demi * 2 + 2.5 * u; // un petit canevas autour du piton
+    const ax = fx * it.w, ay = fy * it.h;
+    Object.assign(t.style, { left: `${ax - lw / 2}px`, top: `${ay - lh / 2}px`, width: `${lw}px`, height: `${lh}px` });
+    t.width = Math.round(lw * dpr); t.height = Math.round(lh * dpr);
+    const c = t.getContext("2d");
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, lw, lh);
+    // radiale = vers le haut (l'extérieur du piton), tangente = horizontale
+    enrouler(c, { x: lw / 2, y: lh / 2 }, 0, -1, demi, TOURS_PITON, 5000 * (it.i + 1));
+  }
+
+  // n tours serrés autour d'un tube : a = milieu du tube, (rx, ry) = direction
+  // radiale (vers l'extérieur), demi = demi-épaisseur du tube
+  function enrouler(ctxTours, a, rx, ry, demi, n, graine) {
+    const tx = -ry, ty = rx;
+    const ecart = FIL.epais * u * 1.05, biais = FIL.epais * u * 0.45;
+    for (let j = 0; j < n; j++) {
+      const s = (j - (n - 1) / 2) * ecart;
+      // chaque tour traverse le tube un peu en biais
+      const P = [-1.12, -0.6, 0, 0.6, 1.12].map((f) => ({
+        x: a.x + rx * f * demi + tx * (s + f * biais),
+        y: a.y + ry * f * demi + ty * (s + f * biais),
+      }));
+      // une ombre douce sur le métal, sous le tour
+      ctxTours.save();
+      ctxTours.beginPath();
+      ctxTours.moveTo(P[0].x + rx * 0.25 * u, P[0].y + ry * 0.25 * u);
+      P.slice(1).forEach((p) => ctxTours.lineTo(p.x + rx * 0.25 * u, p.y + ry * 0.25 * u));
+      ctxTours.lineCap = "round";
+      ctxTours.lineWidth = FIL.epais * u * 1.3;
+      ctxTours.strokeStyle = "rgba(30, 10, 5, 0.28)";
+      ctxTours.filter = `blur(${0.25 * u}px)`;
+      ctxTours.stroke();
+      ctxTours.restore();
+      dessinerChaine(P, ctxTours, graine + 97 * j);
+    }
   }
 
   // un fil de laine mohair (décembre 2026, comme son gilet ; a remplacé la
@@ -317,9 +423,10 @@ export function creerTrousseau(scene, { breloques, reduit, auSurvol, tomber, enA
   };
 
   // petit hasard stable : la même fibre reste au même endroit du fil
+  const ctxChaines = ctx;
   const hasard = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
-  function dessinerChaine(P) {
+  function dessinerChaine(P, ctx = ctxChaines, graine = 0) {
     if (P.length < 2) return;
     const r = (FIL.epais * u) / 2;
 
@@ -346,7 +453,7 @@ export function creerTrousseau(scene, { breloques, reduit, auSurvol, tomber, enA
     // les fibres, rangées par teinte (un seul tracé par teinte)
     const traces = FIL.fibres.map(() => new Path2D());
     const pas = FIL.pas * u;
-    let reste = 0, i = 0;
+    let reste = 0, i = graine;
     for (let k = 0; k < P.length - 1; k++) {
       const p = P[k], q = P[k + 1];
       const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy);
@@ -569,6 +676,18 @@ export function creerTrousseau(scene, { breloques, reduit, auSurvol, tomber, enA
       return { x: r.left + m.x, y: r.top + m.y, angle: Math.atan2(m.y - o.y, m.x - o.x) - it.angleRepos, l: it.w, h: it.h };
     },
     pousser(i, vx, vy) { if (items[i]) lancer(items[i], vx, vy); },
+    // elle parle (bulle dans js/express.js) : sa bouche s'ouvre et se ferme,
+    // si une image bouche ouverte est fournie (b.bouche, comme b.paupieres)
+    parle(actif) {
+      items.forEach((it) => {
+        if (!it.bouche) return;
+        clearInterval(it.parole);
+        it.bouche.style.opacity = 0;
+        if (actif && !reduit) it.parole = setInterval(() => {
+          it.bouche.style.opacity = it.bouche.style.opacity === "1" ? 0 : 1;
+        }, 110 + Math.random() * 60);
+      });
+    },
     // téléphone secoué (js/express-secousse.js) : ax, ay en m/s² ; les
     // porte-clés partent à l'opposé, chacun un peu différemment
     secouer(ax, ay) {

@@ -258,27 +258,29 @@ const vus = new Set();
    le dossier les remplace (novembre 2026). */
 const CV = window.CV || null;
 const PAGES = [
-  { src: "images/porte-cles/dossier.webp", ratio: 842 / 900, hauteur: 21, chaine: 4, anneau: [0.481, 0.024], penche: 0.5,
+  { src: "images/porte-cles/dossier.webp", ratio: 1019 / 900, hauteur: 21, chaine: 4, anneau: [0.498, 0.012], penche: 0.5,
     etiquette: "Projets", section: "accueil", sur: `${P.liste.length} projets`, titre: "Projets", volet: "projet",
     clic: () => (voletOuvert === "projet" ? fermerVolet() : fichesOuvertes ? rangerFiches() : sortirFiches()) },
-  { src: "images/porte-cles/enveloppe.webp", ratio: 810 / 900, hauteur: 19, chaine: 4, anneau: [0.499, 0.024], penche: 0.5,
+  { src: "images/porte-cles/enveloppe.webp", ratio: 981 / 900, hauteur: 19, chaine: 4, anneau: [0.5, 0.012], penche: 0.5,
     etiquette: "Contact", section: "contact", sur: "Écris-moi", titre: "Contact", lien: "#contact" },
 ];
 // le CV : un volet de côté, comme GitHub (son CV en page web + le PDF)
 if (CV) {
-  PAGES.push({ src: "images/porte-cles/cv.webp", ratio: 686 / 900, hauteur: 21, chaine: 28, anneau: [0.501, 0.024], penche: 0.27,
+  PAGES.push({ src: "images/porte-cles/cv.webp", ratio: 650 / 900, hauteur: 21, chaine: 28, anneau: [0.509, 0.012], penche: 0.27,
     etiquette: "CV", section: "cv", sur: "Mon parcours", titre: "CV", volet: "cv",
     clic: () => (voletOuvert === "cv" ? fermerVolet() : ouvrirVolet("cv")) });
 }
 // le côté code : l'ordinateur ouvre le volet GitHub (en face du CV) ; les
 // autres porte-clés se décrochent, lui se range à gauche avec l'anneau
 if (GH.pseudo) {
-  PAGES.push({ src: "images/porte-cles/dev.webp", ratio: 706 / 900, hauteur: 20, chaine: 28, anneau: [0.5, 0.024], penche: 0.27,
+  PAGES.push({ src: "images/porte-cles/dev.webp", ratio: 714 / 900, hauteur: 20, chaine: 28, anneau: [0.507, 0.012], penche: 0.27,
     etiquette: "GitHub", section: "github", sur: "Le code", titre: "GitHub", volet: "github",
     clic: () => (voletOuvert === "github" ? fermerVolet() : ouvrirVolet("github")) });
 }
 const breloques = [
-  { src: "images/porte-cles/fatima.webp", ratio: 333 / 900, hauteur: 52, chaine: 6, anneau: [0.522, 0.014],
+  { src: "images/porte-cles/fatima.webp", ratio: 329 / 900, hauteur: 52, chaine: 6, anneau: [0.524, 0.007],
+    paupieres: { src: "images/porte-cles/fatima-yeux-fermes.webp", x: 0.3512, y: 0.1668, w: 0.3667, h: 0.0447 },
+    bouche: { src: "images/porte-cles/fatima-bouche.webp", x: 0.4327, y: 0.2160, w: 0.2119, h: 0.0477 },
     etiquette: "À propos", section: "apropos", sur: "À propos · Qui je suis", titre: W.nom || "Fatima Zayani", volet: "apropos",
     clic: () => (voletOuvert === "apropos" ? fermerVolet() : ouvrirVolet("apropos")) },
   ...PAGES,
@@ -441,7 +443,115 @@ try {
 } catch (e) {
   sceneTrousseau.hidden = true; // il reste le sommaire et les liens du menu
 }
-if (intro) jouerIntro({ quandOuvert: () => trousseau && trousseau.lacher() });
+if (intro) jouerIntro({ quandOuvert: () => { if (trousseau) trousseau.lacher(); attendreUnClic(); } });
+
+/* ---------- Elle parle ----------
+   Si personne n'a touché un porte-clé au bout de 10 s, elle le suggère
+   dans une bulle, à côté de sa tête (elle la suit quand le trousseau
+   bouge). Le texte s'écrit lettre à lettre ; sa bouche bougera si une
+   image bouche ouverte est fournie (b.bouche). Une fois par visite. */
+const ATTENTE_PAROLE = 10000;
+// (porte‑clé : trait d'union insécable, pour ne pas le couper en fin de ligne)
+const PAROLE = matchMedia("(hover: none)").matches
+  ? "Psst… Touche un porte‑clé, chacun ouvre une page !"
+  : "Psst… Clique sur un porte‑clé, chacun ouvre une page !";
+let aTouche = false;
+sceneTrousseau.addEventListener("pointerdown", (e) => { if (e.target.closest(".breloque")) aTouche = true; }, true);
+sceneTrousseau.addEventListener("keydown", () => { aTouche = true; }, true);
+function attendreUnClic() {
+  try { if (sessionStorage.getItem("elle-a-parle")) return; } catch (e) { /* tant pis */ }
+  setTimeout(function essayer() {
+    if (aTouche || !trousseau) return;
+    // pas pendant qu'un volet, le dossier ou l'onglet caché occupent la page
+    const occupe = document.hidden || voletOuvert || fichesOuvertes;
+    if (occupe) { setTimeout(essayer, 3000); return; }
+    parler(PAROLE);
+  }, ATTENTE_PAROLE);
+}
+if (!intro) attendreUnClic(); // (après les déclarations ci-dessus)
+// true : la bulle photographiée (bulle.webp, faite par elle avec Gemini) ;
+// false : la bulle dessinée en SVG (coudreBulle), essayée avant
+const BULLE_TISSU = true;
+// la bulle en lin brodé, comme l'enveloppe : la forme (avec sa pointe en
+// bas à gauche, vers elle) remplie du lin de l'enveloppe, et une couture de
+// points bordeaux qui suit le bord. Dessinée à la taille de la bulle.
+function coudreBulle(bulle) {
+  const w = bulle.offsetWidth, h = bulle.offsetHeight;
+  // le contour, rentré de i px (0 = bord du tissu, 7 = la couture)
+  const forme = (i) => {
+    const r = 16 - i * 0.6, b = h - i;
+    return `M${i + r},${i} H${w - i - r} Q${w - i},${i} ${w - i},${i + r} V${b - r} Q${w - i},${b} ${w - i - r},${b}`
+      + ` H${46 - i * 0.4} L${8 + i * 0.9},${h + 16 - i * 1.6} L${22 + i * 0.4},${b}`
+      + ` H${i + r} Q${i},${b} ${i},${b - r} V${i + r} Q${i},${i} ${i + r},${i} Z`;
+  };
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("class", "bulle-fond");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("viewBox", `0 0 ${w} ${h + 18}`);
+  svg.setAttribute("width", w); svg.setAttribute("height", h + 18);
+  svg.innerHTML = `
+    <defs><pattern id="bulle-lin" patternUnits="userSpaceOnUse" width="120" height="200">
+      <image href="images/porte-cles/lin.webp" width="120" height="200"/></pattern></defs>
+    <path d="${forme(0)}" fill="url(#bulle-lin)"/>
+    <path d="${forme(0)}" fill="none" stroke="rgba(120,100,80,.35)" stroke-width="1.2"/>
+    <path d="${forme(7)}" fill="none" stroke="rgba(60,30,20,.25)" stroke-width="2.6" stroke-dasharray="6 5" stroke-linecap="round" transform="translate(.5 .8)"/>
+    <path d="${forme(7)}" fill="none" stroke="#6e1f30" stroke-width="2.2" stroke-dasharray="6 5" stroke-linecap="round"/>`;
+  bulle.prepend(svg);
+}
+
+function parler(texte) {
+  const tete = sceneTrousseau.querySelector(".breloque-paupieres");
+  if (!tete) return;
+  try { sessionStorage.setItem("elle-a-parle", "1"); } catch (e) { /* tant pis */ }
+  const bulle = el("p", "bulle");
+  bulle.setAttribute("role", "status");
+  // tout le texte est là dès le début, la suite encore invisible : les
+  // mots ne sautent pas d'une ligne à l'autre pendant l'écriture
+  const dit = el("span"), reste = el("span", "bulle-reste", texte);
+  const mots = el("span", "bulle-texte");
+  mots.append(dit, reste);
+  bulle.append(el("span", "bulle-nom", "Fatima"), mots);
+  document.body.append(bulle);
+  if (BULLE_TISSU) {
+    // la vraie bulle en lin brodé (image), le texte imprimé dans la toile
+    bulle.classList.add("tissu");
+    const fond = el("img", "bulle-fond");
+    Object.assign(fond, { src: "images/porte-cles/bulle.webp", alt: "", draggable: false });
+    bulle.prepend(fond);
+  } else coudreBulle(bulle);
+  // la bulle suit sa tête ; à droite d'elle, sinon à gauche s'il n'y a pas la place
+  let suivre = 0;
+  const placer = () => {
+    const r = tete.getBoundingClientRect(), l = bulle.offsetWidth;
+    const aGauche = r.right + r.width * 0.5 + l > innerWidth - 12;
+    bulle.classList.toggle("a-gauche", aGauche);
+    const x = aGauche ? r.left - r.width * 0.5 - l : r.right + r.width * 0.5;
+    bulle.style.transform = `translate(${Math.round(x)}px, ${Math.round(r.top - bulle.offsetHeight * 0.9)}px)`;
+    suivre = requestAnimationFrame(placer);
+  };
+  placer();
+  requestAnimationFrame(() => bulle.classList.add("visible"));
+  // lettre à lettre (d'un coup si les animations sont réduites)
+  let k = 0, ecrire = 0;
+  if (reduit) { dit.textContent = texte; reste.textContent = ""; }
+  else {
+    trousseau.parle(true);
+    ecrire = setInterval(() => {
+      dit.textContent = texte.slice(0, ++k);
+      reste.textContent = texte.slice(k);
+      if (k >= texte.length) { clearInterval(ecrire); trousseau.parle(false); }
+    }, 38);
+  }
+  const fermer = () => {
+    clearInterval(ecrire); trousseau.parle(false);
+    removeEventListener("pointerdown", fermer, true);
+    bulle.classList.remove("visible");
+    setTimeout(() => { cancelAnimationFrame(suivre); bulle.remove(); }, 400);
+  };
+  addEventListener("pointerdown", fermer, true);
+  setTimeout(fermer, 7000);
+}
 
 // le sommaire : tous les projets, même ceux qui n'ont pas de porte-clé
 // Chaque fiche : juste le nom du projet (son choix : pas d'image).

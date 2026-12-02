@@ -182,7 +182,8 @@ a { color: inherit; }
   -webkit-mask-image: linear-gradient(to right, transparent 50%, #000 66%);
   mask-image: linear-gradient(to right, transparent 50%, #000 66%);
 }
-.trousseau-chaines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+.trousseau-chaines, .trousseau-tours { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+.trousseau-tours { z-index: 40; } /* les tours de fil, devant l'anneau (placés après lui) */
 .trousseau-anneau { position: absolute; left: 0; top: 0; z-index: 40; will-change: transform; pointer-events: none; }
 .anneau-metal {
   position: absolute; pointer-events: none; height: auto;
@@ -197,6 +198,7 @@ a { color: inherit; }
   -webkit-tap-highlight-color: transparent;
 }
 .breloque.tenue .breloque-objet { cursor: grabbing; }
+.breloque-tours { position: absolute; pointer-events: none; } /* les tours de fil autour du piton */
 .breloque-objet img {
   display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none;
   filter: drop-shadow(calc(var(--u) * 0.6) calc(var(--u) * 1.6) calc(var(--u) * 1.2) rgba(40, 36, 30, 0.28));
@@ -207,6 +209,48 @@ a { color: inherit; }
   filter: drop-shadow(calc(var(--u) * 0.75) calc(var(--u) * 2) calc(var(--u) * 1.4) rgba(40, 36, 30, 0.29)) brightness(1.02);
 }
 .breloque-objet:focus-visible { outline: 2px dashed var(--noir); outline-offset: 6px; border-radius: 12px; }
+
+/* ses yeux fermés, le temps d'un clignement : sans ombre (elle est déjà sur
+   l'image), et grossit avec elle au survol (transform-origin posé en JS) */
+.breloque-objet .breloque-paupieres { position: absolute; opacity: 0; pointer-events: none; filter: none; }
+.breloque-objet:hover .breloque-paupieres, .breloque-objet:focus-visible .breloque-paupieres { filter: none; }
+.breloque-objet .breloque-bouche { transition: opacity 0.05s; } /* sa bouche quand elle parle */
+
+/* sa bulle quand elle parle (js/express.js, parler) : en lin brodé comme
+   l'enveloppe (coudreBulle : forme, lin et couture en SVG derrière le
+   texte), posée en JS à côté de sa tête, la pointe vers elle */
+.bulle {
+  position: fixed; left: 0; top: 0; z-index: 24; margin: 0; width: 14rem; isolation: isolate;
+  padding: 0.95rem 1.15rem 1rem; color: #2b1d17; font-size: 0.9rem; line-height: 1.35;
+  pointer-events: none; filter: drop-shadow(0 5px 7px rgba(40, 36, 30, 0.22));
+  opacity: 0; scale: 0.85; transform-origin: 0 100%; transition: opacity 0.3s, scale 0.35s var(--courbe);
+}
+.bulle.a-gauche { transform-origin: 100% 100%; }
+.bulle.visible { opacity: 1; scale: 1; }
+.bulle-fond { position: absolute; left: 0; top: 0; z-index: -1; overflow: visible; }
+.bulle.a-gauche .bulle-fond { transform: scaleX(-1); } /* la pointe passe à droite */
+.bulle-nom {
+  display: block; margin-bottom: 0.2rem; font-size: 0.66rem; font-weight: 600;
+  letter-spacing: 0.16em; text-transform: uppercase; color: #6e1f30;
+}
+.bulle-texte { display: block; }
+/* la bulle photographiée : le texte dans la toile, entre les points de
+   couture (zone mesurée sur bulle.webp), imprimé (multiply : la trame passe) */
+/* texte centré dans le corps de la bulle (au-dessus de la pointe, qui
+   occupe le bas : ~23 % de la hauteur) */
+.bulle.tissu {
+  width: 15.5rem; aspect-ratio: 640 / 514; box-sizing: border-box;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 0.9rem 1.8rem 3.4rem 1.9rem; font-size: 0.98rem;
+  /* plus de profondeur : une ombre proche et nette, une autre large et douce,
+     comme les porte-clés (lumière venant du haut à gauche) */
+  filter: drop-shadow(3px 7px 4px rgba(35, 25, 20, 0.45)) drop-shadow(12px 26px 16px rgba(35, 25, 20, 0.4));
+} /* (pas de % : en position fixed, il vaudrait celui de l'écran) */
+.bulle.tissu .bulle-fond { width: 100%; height: 100%; }
+.bulle.tissu .bulle-nom, .bulle.tissu .bulle-texte { mix-blend-mode: multiply; }
+.bulle.tissu .bulle-texte { color: #3d1520; font-weight: 500; }
+.bulle.tissu.a-gauche { transform-origin: 100% 100%; }
+.bulle-reste { color: transparent; }
 
 /* la légende : où mène le porte-clé survolé */
 .trousseau-legende {
@@ -233,16 +277,14 @@ a { color: inherit; }
 .trousseau-sommaire-titre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .grand-dossier {
   --hd: min(54vh, 520px);
-  position: absolute; left: calc(50% - var(--hd) * 0.468); top: calc(50% - var(--hd) * 0.22);
-  height: var(--hd); aspect-ratio: 842 / 900; will-change: transform;
+  position: absolute; left: calc(50% - var(--hd) * 0.566); top: calc(50% - var(--hd) * 0.22);
+  height: var(--hd); aspect-ratio: 1019 / 900; will-change: transform;
 }
 .dossier-dos, .dossier-dos img, .dossier-devant, .dossier-devant img { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
 .dossier-dos { filter: drop-shadow(0 calc(var(--hd) * 0.03) calc(var(--hd) * 0.035) rgba(40, 36, 30, 0.28)); }
-/* sans les feuilles dessinées qui dépassent sur les côtés et en bas de l'image */
-.dossier-dos img { clip-path: inset(0 7.6% 2.8% 3.9% round 0 0 4% 4%); }
 .dossier-devant { z-index: 3; pointer-events: none; filter: drop-shadow(0 calc(var(--hd) * -0.006) calc(var(--hd) * 0.012) rgba(40, 36, 30, 0.3)); }
 /* le rabat avant, détouré dans l'image (images/porte-cles/dossier.webp) */
-.dossier-devant img { clip-path: polygon(4.5% 34.5%, 6.5% 32.2%, 42% 32.2%, 45.5% 28%, 49% 25.3%, 89% 24.6%, 91.3% 26.5%, 91.8% 95%, 89% 96.6%, 7% 96.6%, 4.6% 95%); }
+.dossier-devant img { clip-path: polygon(2.6% 34.5%, 4.7% 32.2%, 31.8% 32.2%, 34.2% 28.6%, 36.8% 27.2%, 94% 26.8%, 95.6% 28.6%, 96% 96%, 94% 98.6%, 4.2% 98.6%, 2.5% 96%); }
 /* son nom, comme gaufré sur le rabat */
 .dossier-etiquette {
   position: absolute; z-index: 4; left: 12%; bottom: 13%; pointer-events: none;
@@ -256,10 +298,10 @@ a { color: inherit; }
 .grand-dossier ol {
   position: absolute; inset: 0; z-index: 2; list-style: none; margin: 0; padding: 0;
   /* rien ne dépasse sur les côtés ni sous le dossier */
-  clip-path: inset(-300% 7.6% 4% 4%);
+  clip-path: inset(-300% 5% 2% 3.2%);
 }
 /* --x (place de l'onglet) et top (sa rangée) : posés par js/express.js */
-.grand-dossier li { --x: 0%; position: absolute; left: 6.5%; width: 84.5%; top: 27%; height: 66%; pointer-events: none; will-change: transform; }
+.grand-dossier li { --x: 0%; position: absolute; left: 5.2%; width: 88%; top: 27.5%; height: 66%; pointer-events: none; will-change: transform; }
 .grand-dossier li.tiree { z-index: 5; }
 .grand-dossier button {
   position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 3px;
@@ -557,7 +599,7 @@ a { color: inherit; }
   .trousseau-legende { bottom: 13%; }
   /* au téléphone : le grand dossier se pose au milieu, au-dessus du menu
      (100svh - 150px) */
-  .grand-dossier { --hd: min(44svh, 82vw); right: auto; top: auto; left: calc(50% - var(--hd) * 0.468); bottom: 165px; }
+  .grand-dossier { --hd: min(44svh, 82vw); right: auto; top: auto; left: calc(50% - var(--hd) * 0.566); bottom: 165px; }
 }
 
 

@@ -60,14 +60,22 @@
 - `images/tenues/` — vignettes des tenues, recadrées depuis ces illustrations.
 - `images/porte-cles/` — porte-clés du trousseau (elle, dossier,
   enveloppe, CV, ordinateur ; anciens : matcha, palette, étiquette) : images générées par IA
-  (Gemini / Nano Banana ; novembre 2026 : style art toy mat) à
+  (Gemini / Nano Banana ; novembre 2026 : style art toy mat ; décembre 2026 :
+  style poupée d'art faite main, refaits par elle avec Gemini) à
   partir de sa photo et de prompts écrits pour ce site, détourées avec rembg
   (modèles IS-Net et BiRefNet). Réduites pour le web. L'anneau et le
   crochet (`anneau.webp`, `crochet.webp`) : images générées par IA, fournies
   par elle, détourées avec ImageMagick (fond gris retiré par la saturation).
-  `dossier-dos.webp` : copie de `dossier.webp` dont l'intérieur (feuilles et
-  onglet rouge) est repeint en dégradé avec ImageMagick, pour le dos du grand
-  dossier des projets.
+  `dossier-dos.webp` : le même dossier vide (image générée à part, même
+  cadre que `dossier.webp`), pour le dos du grand dossier des projets.
+  `fatima-yeux-fermes.webp` : zone des yeux d'une version yeux fermés de
+  `fatima.webp` (faite par elle avec Gemini), pour le clignement.
+  `fatima-bouche.webp` : lèvres d'une version bouche ouverte (Gemini, par
+  elle), recalées et retouchées, pour quand elle parle.
+  `lin.webp` : tuile de lin découpée dans l'image de l'enveloppe (lumière
+  aplanie, en miroir pour se répéter), pour sa bulle de parole.
+  `bulle.webp` : bulle de parole en lin brodé, image générée par IA
+  (Gemini, par elle), détourée avec rembg (IS-Net, intérieur rempli).
 
 - `images/objets/` — ses objets du volet À propos (café, caméra, console, carnet à dessin) :
   images générées par IA (Gemini / Nano Banana) dans le style des
