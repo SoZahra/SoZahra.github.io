@@ -21,6 +21,10 @@
   - Matcha (`matcha-*.webp`) : la pièce ancienne de l'accueil est une image générée avec
     Gemini ; en fond du profil, « Le Thé » de Mary Cassatt (1880, MFA Boston) et
     « Au lit » de Toulouse-Lautrec (1892-1893), tableaux du domaine public.
+  - ft_transcendence : `transcendence-tableau.webp` et `transcendence-stats.webp` sont
+    les maquettes Figma ; les autres (`transcendence-accueil`, `-stats-pong`,
+    `-partie-*`) sont des captures du site réalisé, prises dans `assets/` de son
+    dépôt github.com/SoZahra/ft_transcendence (redimensionnées en WebP).
   - Spotflow (`spotflow-*.webp`) : photos des cafés et des boissons dans les maquettes,
     source à préciser.
 - **Archivo** (police de la version classique, chargée depuis Google Fonts) — par Omnibus-Type,

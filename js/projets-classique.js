@@ -72,6 +72,12 @@ window.PROJETS_CLASSIQUE = {
       ecrans: [
         { src: "images/projets/transcendence-tableau.webp", alt: "Tableau de bord de ft_transcendence : profil, parties jouées, taux de victoire, Pong et amis, en blocs blancs sur fond gris.", taille: "grand", l: 1440, h: 1024 },
         { src: "images/projets/transcendence-stats.webp", alt: "Statistiques de Snake : dernières parties, courbe du temps de jeu, classement général et anneaux de progression.", taille: "moyen", l: 1440, h: 1024 },
+        // le site réalisé (captures du dépôt GitHub, dossier assets/)
+        { src: "images/projets/transcendence-accueil.webp", alt: "Le site réalisé, accueil en blocs : profil, parties jouées (20), taux de victoire (86 %), Pong et bouton Play, « Let's talk » avec les amis, « Welcome Back », mode clair et réglages.", taille: "moyen", l: 971, h: 543 },
+        { src: "images/projets/transcendence-stats-pong.webp", alt: "Le site réalisé, statistiques de Pong : profil, dernières parties, répartition des vitesses de balle, classement général et durée des matchs en anneau.", taille: "moyen", l: 959, h: 636 },
+        { src: "images/projets/transcendence-partie-gagnee.webp", alt: "Fin d'une partie de Snake, fenêtre verte sur l'accueil flouté : Fatima contre Tester, couronne pour la gagnante, durée, longueur et pommes mangées.", taille: "moyen", l: 1440, h: 890 },
+        { src: "images/projets/transcendence-partie-nulle.webp", alt: "Fin d'une partie de Snake, fenêtre bleue : match nul (DRAW) entre Tester et Fatima, en 38 secondes.", taille: "moyen", l: 1440, h: 737 },
+        { src: "images/projets/transcendence-partie-bordeaux.webp", alt: "Fin d'une partie de Snake, fenêtre bordeaux : Tester contre Fatima, couronne pour Fatima.", taille: "moyen", l: 1440, h: 781 },
       ],
     },
     {
