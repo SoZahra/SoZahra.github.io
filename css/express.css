@@ -699,8 +699,9 @@ a { color: inherit; }
   .github-intro { white-space: normal; }
   .cv { padding: 70px var(--marge) 40px; }
   .apropos { padding: 70px var(--marge) 40px; }
-  /* centré en hauteur (marges auto : si ça dépasse, le haut reste visible) */
-  .apropos h2 { margin-top: auto; }
+  /* le titre reste en haut (comme les autres volets), le reste est centré
+     dessous (marges auto : si ça dépasse, rien n'est coupé) */
+  .apropos .atelier-consigne { margin-top: auto; }
   .apropos .atelier { margin-bottom: auto; }
   .atelier { --l: 100%; }
   .atelier-detail { inset: 0; grid-template-columns: 1fr; align-content: center; padding: 70px var(--marge) 30px; }
