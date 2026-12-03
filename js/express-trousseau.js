@@ -181,7 +181,8 @@ export function creerTrousseau(scene, { breloques, reduit, auSurvol, tomber, enA
     R = 7.5 * u;
     hx = W / 2;
     // le trousseau (environ 75 u du crochet aux pieds) est centré dans la scène
-    hy = Math.max(15 * u, (Hs - 75 * u) / 2);
+    // (au téléphone, un peu plus bas : moins collé au nom et au métier)
+    hy = Math.max(15 * u, (Hs - 75 * u) / 2) + (W < 760 ? 8 * u : 0);
     // l'anneau, en image : le milieu de son tube passe par (0, 0) en haut
     const taille = R / ANNEAU_RAYON;
     Object.assign(imgAnneau.style, { left: `${-taille / 2}px`, top: `${R - taille / 2}px`, width: `${taille}px` });
