@@ -714,7 +714,7 @@ if (intro) jouerIntro({ quandOuvert: () => { if (trousseau) trousseau.lacher(); 
    personne n'a rien fait depuis ATTENTE_RELANCE, elle relance (RELANCES,
    chacune son tour). */
 const ATTENTE_PAROLE = 5000;
-const ATTENTE_RELANCE = 25000;
+const ATTENTE_RELANCE = 15000;
 const TACTILE = matchMedia("(hover: none)").matches;
 // (porte‑clé : trait d'union insécable, pour ne pas le couper en fin de ligne)
 const PAROLE = TACTILE
