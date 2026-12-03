@@ -111,7 +111,9 @@ en touches (corail `#ff4a3d`), rien de trop sombre, du simple.
   la toile, `mix-blend-mode: multiply`) ; la version SVG d'avant
   (`coudreBulle`, `lin.webp`) reste derrière `BULLE_TISSU = false`. À côté
   de sa tête, elle la suit, texte lettre à lettre, « Clique » ou « Touche » (téléphone), une fois
-  par visite (sessionStorage `elle-a-parle`). Sa bouche s'ouvre et se ferme pendant
+  par visite (sessionStorage `elle-a-parle`). Ensuite elle RELANCE dès que
+  personne n'a rien fait depuis 25 s (`ATTENTE_RELANCE`, `RELANCES` dans
+  js/express.js, chacune son tour ; textes provisoires écrits par Claude). Sa bouche s'ouvre et se ferme pendant
   l'écriture (`parle()` du trousseau) : `fatima-bouche.webp` = les lèvres
   seules de `openmouth.jpg` (Gemini y avait changé les yeux et la taille de
   la tête : image recalée sur `me.jpg` par les grains de beauté et le nez,

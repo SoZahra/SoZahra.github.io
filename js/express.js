@@ -707,27 +707,49 @@ try {
 if (intro) jouerIntro({ quandOuvert: () => { if (trousseau) trousseau.lacher(); attendreUnClic(); } });
 
 /* ---------- Elle parle ----------
-   Si personne n'a touché un porte-clé au bout de 10 s, elle le suggère
+   Si personne n'a touché un porte-clé au bout de 5 s, elle le suggère
    dans une bulle, à côté de sa tête (elle la suit quand le trousseau
-   bouge). Le texte s'écrit lettre à lettre ; sa bouche bougera si une
-   image bouche ouverte est fournie (b.bouche). Une fois par visite. */
+   bouge). Le texte s'écrit lettre à lettre, sa bouche bouge. Ce premier
+   message : une fois par visite. Ensuite, de temps en temps, dès que
+   personne n'a rien fait depuis ATTENTE_RELANCE, elle relance (RELANCES,
+   chacune son tour). */
 const ATTENTE_PAROLE = 5000;
+const ATTENTE_RELANCE = 25000;
+const TACTILE = matchMedia("(hover: none)").matches;
 // (porte‑clé : trait d'union insécable, pour ne pas le couper en fin de ligne)
-const PAROLE = matchMedia("(hover: none)").matches
+const PAROLE = TACTILE
   ? "Psst… Touche un porte‑clé, chacun ouvre une page !"
   : "Psst… Clique sur un porte‑clé, chacun ouvre une page !";
-let aTouche = false;
+// ses relances (textes provisoires, à elle de les réécrire)
+const RELANCES = [
+  "Le dossier bordeaux, ce sont mes projets.",
+  TACTILE ? "Touche‑moi, je te raconte qui je suis." : "Clique sur moi, je te raconte qui je suis.",
+  "Tu peux attraper les porte‑clés… et même les lancer !",
+  "Une lettre à m'écrire ? L'enveloppe est là pour ça.",
+  "Mon CV est brodé, juste à côté de moi.",
+];
+let aTouche = false, relance = 0, derniereAction = Date.now(), enTrainDeParler = false;
 sceneTrousseau.addEventListener("pointerdown", (e) => { if (e.target.closest(".breloque")) aTouche = true; }, true);
 sceneTrousseau.addEventListener("keydown", () => { aTouche = true; }, true);
+// toute action remet le compte à zéro
+["pointerdown", "pointermove", "keydown", "wheel", "scroll", "touchstart"].forEach((t) =>
+  addEventListener(t, () => { derniereAction = Date.now(); }, { capture: true, passive: true }));
+// pas pendant qu'un volet, le dossier ou l'onglet caché occupent la page
+const occupe = () => document.hidden || voletOuvert || fichesOuvertes || enTrainDeParler;
 function attendreUnClic() {
-  try { if (sessionStorage.getItem("elle-a-parle")) return; } catch (e) { /* tant pis */ }
-  setTimeout(function essayer() {
-    if (aTouche || !trousseau) return;
-    // pas pendant qu'un volet, le dossier ou l'onglet caché occupent la page
-    const occupe = document.hidden || voletOuvert || fichesOuvertes;
-    if (occupe) { setTimeout(essayer, 3000); return; }
+  let deja = false;
+  try { deja = !!sessionStorage.getItem("elle-a-parle"); } catch (e) { /* tant pis */ }
+  if (!deja) setTimeout(function essayer() {
+    if (!trousseau) return;
+    if (aTouche) return;
+    if (occupe()) { setTimeout(essayer, 3000); return; }
     parler(PAROLE);
   }, ATTENTE_PAROLE);
+  // les relances, quand plus rien ne bouge
+  setInterval(() => {
+    if (!trousseau || occupe() || Date.now() - derniereAction < ATTENTE_RELANCE) return;
+    parler(RELANCES[relance++ % RELANCES.length]);
+  }, 2000);
 }
 if (!intro) attendreUnClic(); // (après les déclarations ci-dessus)
 // true : la bulle photographiée (bulle.webp, faite par elle avec Gemini) ;
@@ -827,7 +849,11 @@ function parler(texte) {
       if (k >= texte.length) { clearInterval(ecrire); trousseau.parle(false); }
     }, 38);
   }
+  enTrainDeParler = true;
+  let fini = false;
   const fermer = () => {
+    if (fini) return;
+    fini = true; enTrainDeParler = false; derniereAction = Date.now();
     clearInterval(ecrire); trousseau.parle(false);
     removeEventListener("pointerdown", fermer, true);
     retirer();
