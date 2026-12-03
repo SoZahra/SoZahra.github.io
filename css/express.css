@@ -689,8 +689,8 @@ a { color: inherit; }
 @media (max-width: 760px) {
   /* trop étroit pour une colonne fixe : nom et menu restent sur l'accueil */
   .colonne { position: absolute; font-size: 0.72rem; top: 70px; }
-  .nav-verticale { position: absolute; left: 0; top: calc(100svh - 150px); bottom: auto; }
-  .nav-verticale ul { gap: 12px; }
+  /* pas de menu au téléphone (son choix) : les porte-clés y mènent */
+  .nav-verticale { display: none; }
   .contact { padding-left: var(--marge); padding-right: var(--marge); }
   /* au téléphone, le volet couvre tout (nom et menu compris) */
   .volet { z-index: 42; }
